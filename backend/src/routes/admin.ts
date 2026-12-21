@@ -1,9 +1,8 @@
 import express, { Response } from 'express';
 import bcrypt from 'bcryptjs';
 import multer from 'multer';
-import multerS3 from 'multer-s3';
-import { S3Client } from '@aws-sdk/client-s3';
 import path from 'path';
+import fs from 'fs';
 import dotenv from 'dotenv';
 dotenv.config(); // Load env variables before S3Client reads them
 import slugify from 'slugify';
@@ -21,31 +20,14 @@ import SolutionCard from '../models/SolutionCard';
 import FeaturedSpotlight from '../models/FeaturedSpotlight';
 import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from '../utils/auth';
 import { authMiddleware, AuthenticatedRequest } from '../middlewares/auth';
+import { getS3PublicUrl, putS3Object } from '../utils/s3';
+import { isOptimizableImage, optimizeImage } from '../utils/media';
 
 const router = express.Router();
 
-// 1. Configure AWS S3 Client
-const s3 = new S3Client({
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
-  },
-  region: process.env.AWS_REGION || 'ap-south-1',
-});
-
-// 2. Configure Multer to upload directly to S3
+// Files land in the OS temp dir (not RAM) so large videos don't exhaust server memory.
 const upload = multer({
-  storage: multerS3({
-    s3: s3,
-    bucket: process.env.AWS_BUCKET_NAME || '',
-    metadata: (_req: Express.Request, file: Express.Multer.File, cb: (error: any, metadata: any) => void) => {
-      cb(null, { fieldName: file.fieldname });
-    },
-    key: (_req: Express.Request, file: Express.Multer.File, cb: (error: any, key: string) => void) => {
-      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
-      cb(null, `uploads/${uniqueSuffix}${path.extname(file.originalname)}`);
-    },
-  }),
+  storage: multer.diskStorage({}),
   limits: { fileSize: 100 * 1024 * 1024 }, // 100MB limit for videos
 });
 
@@ -170,20 +152,53 @@ router.post('/logout', async (req, res) => {
 // ==========================================
 
 // File Upload endpoint
-router.post('/upload', authMiddleware, upload.single('file'), (req: AuthenticatedRequest, res: Response) => {
+router.post('/upload', authMiddleware, upload.single('file'), async (req: AuthenticatedRequest, res: Response) => {
   if (!req.file) {
     return res.status(400).json({ message: 'No file uploaded' });
   }
 
-  // S3 URL is returned by multer-s3 as file.location
-  const fileUrl = (req.file as any).location;
+  const { path: tempPath, size, mimetype, originalname } = req.file;
+  let contentType = mimetype || 'application/octet-stream';
+  let extension = path.extname(originalname).toLowerCase();
+  let optimizedBuffer: Buffer | null = null;
 
-  return res.json({
-    success: true,
-    url: fileUrl,
-    filename: req.file.originalname,
-    mimetype: req.file.mimetype,
-  });
+  try {
+    if (isOptimizableImage(mimetype, originalname)) {
+      try {
+        const optimized = await optimizeImage(tempPath, size, originalname);
+        if (optimized) {
+          optimizedBuffer = optimized.buffer;
+          contentType = optimized.contentType;
+          extension = optimized.extension;
+        }
+      } catch (error) {
+        console.warn('[Upload] Image optimization failed, uploading original file instead:', error);
+      }
+    }
+
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    const key = `uploads/${uniqueSuffix}${extension}`;
+
+    if (optimizedBuffer) {
+      await putS3Object(key, optimizedBuffer, contentType);
+    } else {
+      await putS3Object(key, fs.createReadStream(tempPath), contentType, { contentLength: size });
+    }
+
+    return res.json({
+      success: true,
+      url: getS3PublicUrl(key),
+      filename: originalname,
+      mimetype: contentType,
+      originalSize: size,
+      storedSize: optimizedBuffer ? optimizedBuffer.length : size,
+    });
+  } catch (error: any) {
+    console.error('S3 upload error:', error);
+    return res.status(500).json({ message: 'File upload to storage failed', error: error.message });
+  } finally {
+    fs.promises.unlink(tempPath).catch(() => undefined);
+  }
 });
 
 // Create Category
@@ -1047,7 +1062,7 @@ router.get('/subcategories', authMiddleware, async (req: AuthenticatedRequest, r
 
 // Create a new subcategory
 router.post('/subcategories', authMiddleware, async (req: AuthenticatedRequest, res: Response) => {
-  const { name, description, imageUrl, heroBannerUrl, categoryId } = req.body;
+  const { name, description, imageUrl, heroBannerUrl, heroVideoUrl, categoryId } = req.body;
 
   if (!name || !categoryId) {
     return res.status(400).json({ message: 'Name and parent category ID are required' });
@@ -1075,6 +1090,7 @@ router.post('/subcategories', authMiddleware, async (req: AuthenticatedRequest, 
       description: description ? description.trim() : '',
       imageUrl: imageUrl || '',
       heroBannerUrl: heroBannerUrl || '',
+      heroVideoUrl: heroVideoUrl || '',
       category: categoryId,
     });
 
@@ -1089,7 +1105,7 @@ router.post('/subcategories', authMiddleware, async (req: AuthenticatedRequest, 
 // Update a subcategory
 router.put('/subcategories/:id', authMiddleware, async (req: AuthenticatedRequest, res: Response) => {
   const { id } = req.params;
-  const { name, description, imageUrl, heroBannerUrl, categoryId } = req.body;
+  const { name, description, imageUrl, heroBannerUrl, heroVideoUrl, categoryId } = req.body;
 
   if (!isValidObjectId(id)) {
     return res.status(400).json({ message: 'Invalid Subcategory ID format' });
@@ -1119,6 +1135,9 @@ router.put('/subcategories/:id', authMiddleware, async (req: AuthenticatedReques
     };
     if (heroBannerUrl !== undefined) {
       updateFields.heroBannerUrl = heroBannerUrl;
+    }
+    if (heroVideoUrl !== undefined) {
+      updateFields.heroVideoUrl = heroVideoUrl;
     }
 
     const updated = await Subcategory.findByIdAndUpdate(
