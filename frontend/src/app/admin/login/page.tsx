@@ -63,11 +63,11 @@ export default function AdminLogin() {
         <div className={styles.header}>
           <div className={styles.logo} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
             <img
-              src="/logo-icon-only.png"
-              alt="MedicoValley icon"
-              style={{ height: '32px', width: 'auto', objectFit: 'contain' }}
+              src="/medico-valley-logo.svg"
+              alt="MedicoValley Logo"
+              style={{ height: '56px', width: 'auto', objectFit: 'contain' }}
             />
-            <span className={styles.highlight}>MedicoValley Admin</span>
+            <span className={styles.highlight}>Admin</span>
           </div>
           <h2 className={styles.title}>Welcome Back</h2>
           <p className={styles.subtitle}>Log in to manage categories and products.</p>

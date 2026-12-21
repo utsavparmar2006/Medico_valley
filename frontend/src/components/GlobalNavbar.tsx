@@ -188,17 +188,13 @@ export default function GlobalNavbar() {
           onClick={(e) => handleNavClick(e, '/')}
         >
           <Image
-            src="/logo-icon-only.png"
+            src="/medico-valley-logo.svg"
             alt="MedicoValley Logo"
-            width={46}
-            height={46}
+            width={170}
+            height={102}
             className={styles.logoIconWrap}
             priority
           />
-          <div className={styles.logoBrandText}>
-            <span className={styles.logoBrandName}>MedicoValley</span>
-            <span className={styles.logoBrandTagline}>Setting the Standard</span>
-          </div>
         </Link>
 
         {/* Right side: nav tabs + search grouped together */}

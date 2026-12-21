@@ -120,11 +120,10 @@ export default function PremiumFooter() {
           >
             <div className={styles.brandLogo}>
               <img
-                src="/logo-icon-only.png"
-                alt="MedicoValley icon"
-                style={{ height: '36px', width: 'auto', objectFit: 'contain' }}
+                src="/medico-valley-logo.svg"
+                alt="MedicoValley Logo"
+                style={{ height: '64px', width: 'auto', objectFit: 'contain' }}
               />
-              MedicoValley
             </div>
             <p className={styles.brandTagline}>
               Setting the global standard for high-fidelity medical simulation and clinical education. Precision in every model.
