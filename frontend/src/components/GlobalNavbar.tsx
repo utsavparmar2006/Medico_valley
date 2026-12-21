@@ -103,10 +103,15 @@ export default function GlobalNavbar() {
   }, [isSearchOpen]);
 
   const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
+    const lenis = (window as any).__lenis;
+    if (lenis) {
+      lenis.scrollTo(0, { duration: 1.0 });
+    } else {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      });
+    }
   };
 
   if (pathname.startsWith('/admin')) {
@@ -137,6 +142,16 @@ export default function GlobalNavbar() {
   });
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (href === '/' && pathname === '/') {
+      e.preventDefault();
+      setIsMobileMenuOpen(false);
+      if (window.location.hash) {
+        window.history.pushState(null, '', '/');
+      }
+      scrollToTop();
+      return;
+    }
+
     if (href.startsWith('/#')) {
       const targetId = href.replace('/#', '');
       if (pathname === '/') {
@@ -167,7 +182,11 @@ export default function GlobalNavbar() {
         }`}
       >
         {/* Left side: Brand Logo */}
-        <Link href="/" className={styles.logoContainer}>
+        <Link
+          href="/"
+          className={styles.logoContainer}
+          onClick={(e) => handleNavClick(e, '/')}
+        >
           <Image
             src="/logo-icon-only.png"
             alt="MedicoValley Logo"
