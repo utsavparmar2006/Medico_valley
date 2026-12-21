@@ -26,6 +26,8 @@ interface Props {
   categorySlug: string;
   initialProducts: ProductItem[];
   initialHasMore: boolean;
+  initialTotalPages?: number;
+  initialTotalProducts?: number;
   subcategories?: SubcategoryItem[];
   initialSub?: string;
 }
@@ -103,26 +105,38 @@ export default function ProductInfiniteGrid({
   categorySlug,
   initialProducts,
   initialHasMore,
+  initialTotalPages = 1,
+  initialTotalProducts = 0,
   subcategories = [],
   initialSub = 'all',
 }: Props) {
   const router = useRouter();
   const [products, setProducts] = useState(initialProducts);
   const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(initialHasMore);
+  const [totalPages, setTotalPages] = useState(
+    initialTotalPages > 1 ? initialTotalPages : initialHasMore ? 2 : 1
+  );
+  const [totalProducts, setTotalProducts] = useState(
+    initialTotalProducts || initialProducts.length
+  );
   const [loading, setLoading] = useState(false);
   const [activeSub, setActiveSub] = useState<string>(initialSub || 'all');
   const [subLoading, setSubLoading] = useState(false);
-  const loaderRef = useRef<HTMLDivElement | null>(null);
+  const gridTopRef = useRef<HTMLDivElement | null>(null);
 
   // Sync state with props when Server Components refresh/revalidate
   useEffect(() => {
     setProducts(initialProducts);
+    setPage(1);
   }, [initialProducts]);
 
   useEffect(() => {
-    setHasMore(initialHasMore);
-  }, [initialHasMore]);
+    setTotalPages(initialTotalPages > 1 ? initialTotalPages : initialHasMore ? 2 : 1);
+  }, [initialTotalPages, initialHasMore]);
+
+  useEffect(() => {
+    setTotalProducts(initialTotalProducts || initialProducts.length);
+  }, [initialTotalProducts, initialProducts.length]);
 
   useEffect(() => {
     if (initialSub) {
@@ -138,43 +152,50 @@ export default function ProductInfiniteGrid({
     router.push(nextUrl);
   };
 
-  useEffect(() => {
-    const loader = loaderRef.current;
-    if (!loader || !hasMore) return;
+  const handlePageChange = async (targetPage: number) => {
+    if (targetPage === page || targetPage < 1 || targetPage > totalPages || loading) return;
 
-    const observer = new IntersectionObserver(
-      async ([entry]) => {
-        if (!entry.isIntersecting || loading) return;
+    setLoading(true);
+    try {
+      const url = activeSub === 'all'
+        ? `http://localhost:5001/api/public/categories/${categorySlug}/products?page=${targetPage}&limit=${PAGE_SIZE}`
+        : `http://localhost:5001/api/public/categories/${categorySlug}/products?page=${targetPage}&limit=${PAGE_SIZE}&sub=${activeSub}`;
 
-        setLoading(true);
-        const nextPage = page + 1;
+      const res = await fetch(getBackendUrl(url));
+      const result = await res.json();
 
-        try {
-          const url = activeSub === 'all'
-            ? `http://localhost:5001/api/public/categories/${categorySlug}/products?page=${nextPage}&limit=${PAGE_SIZE}`
-            : `http://localhost:5001/api/public/categories/${categorySlug}/products?page=${nextPage}&limit=${PAGE_SIZE}&sub=${activeSub}`;
-
-          const res = await fetch(getBackendUrl(url));
-          const result = await res.json();
-
-          if (res.ok && result.success) {
-            setProducts((current) => [...current, ...result.data]);
-            setPage(nextPage);
-            setHasMore(Boolean(result.pagination?.hasMore));
-          }
-        } catch (error) {
-          console.error('Error loading more products:', error);
-        } finally {
-          setLoading(false);
+      if (res.ok && result.success) {
+        setProducts(result.data);
+        setPage(targetPage);
+        if (result.pagination?.totalPages) {
+          setTotalPages(result.pagination.totalPages);
         }
-      },
-      { rootMargin: '240px 0px' }
-    );
+        if (typeof result.pagination?.total === 'number') {
+          setTotalProducts(result.pagination.total);
+        }
+        gridTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } catch (error) {
+      console.error('Error loading products page:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    observer.observe(loader);
+  const getPageNumbers = (): (number | '...')[] => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const pages: (number | '...')[] = [1];
+    const start = Math.max(2, page - 1);
+    const end = Math.min(totalPages - 1, page + 1);
 
-    return () => observer.disconnect();
-  }, [categorySlug, activeSub, hasMore, loading, page]);
+    if (start > 2) pages.push('...');
+    for (let i = start; i <= end; i++) pages.push(i);
+    if (end < totalPages - 1) pages.push('...');
+    pages.push(totalPages);
+    return pages;
+  };
 
   const activeSubObj = subcategories.find((s) => s.slug === activeSub);
 
@@ -224,7 +245,7 @@ export default function ProductInfiniteGrid({
 
       {/* PRODUCTS GRID VIEW (Only when a subcategory is selected OR if no subcategories exist) */}
       {(activeSub !== 'all' || subcategories.length === 0) && (
-        <>
+        <div ref={gridTopRef} style={{ scrollMarginTop: '100px' }}>
           {activeSub !== 'all' && (
             <div style={{ marginBottom: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
               <div>
@@ -257,9 +278,103 @@ export default function ProductInfiniteGrid({
                 ))}
               </div>
 
-              <div ref={loaderRef} className={styles.productGridLoader}>
-                {loading ? 'Loading more products...' : ''}
-              </div>
+              {totalPages > 1 && (
+                <nav
+                  aria-label="Products pagination"
+                  style={{
+                    marginTop: '40px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '12px',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      flexWrap: 'wrap',
+                      gap: '8px',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handlePageChange(page - 1)}
+                      disabled={page <= 1 || loading}
+                      style={{
+                        padding: '8px 16px',
+                        borderRadius: '8px',
+                        border: '1px solid #cbd5e1',
+                        background: page <= 1 ? '#f8fafc' : '#ffffff',
+                        color: page <= 1 ? '#94a3b8' : '#0f172a',
+                        fontWeight: 600,
+                        fontSize: '0.88rem',
+                        cursor: page <= 1 || loading ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      ← Prev
+                    </button>
+
+                    {getPageNumbers().map((num, idx) =>
+                      num === '...' ? (
+                        <span
+                          key={`ellipsis-${idx}`}
+                          style={{ padding: '0 6px', color: '#64748b', fontWeight: 600 }}
+                        >
+                          ...
+                        </span>
+                      ) : (
+                        <button
+                          key={num}
+                          type="button"
+                          onClick={() => handlePageChange(num)}
+                          disabled={loading}
+                          aria-current={num === page ? 'page' : undefined}
+                          style={{
+                            minWidth: '40px',
+                            height: '40px',
+                            padding: '0 10px',
+                            borderRadius: '8px',
+                            border: num === page ? '1px solid #0A8D93' : '1px solid #cbd5e1',
+                            background: num === page ? '#0A8D93' : '#ffffff',
+                            color: num === page ? '#ffffff' : '#0f172a',
+                            fontWeight: 600,
+                            fontSize: '0.9rem',
+                            cursor: loading ? 'not-allowed' : 'pointer',
+                          }}
+                        >
+                          {num}
+                        </button>
+                      )
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => handlePageChange(page + 1)}
+                      disabled={page >= totalPages || loading}
+                      style={{
+                        padding: '8px 16px',
+                        borderRadius: '8px',
+                        border: '1px solid #cbd5e1',
+                        background: page >= totalPages ? '#f8fafc' : '#ffffff',
+                        color: page >= totalPages ? '#94a3b8' : '#0f172a',
+                        fontWeight: 600,
+                        fontSize: '0.88rem',
+                        cursor: page >= totalPages || loading ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      Next →
+                    </button>
+                  </div>
+
+                  <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0 }}>
+                    {loading
+                      ? 'Loading page...'
+                      : `Page ${page} of ${totalPages} (${totalProducts} products)`}
+                  </p>
+                </nav>
+              )}
             </>
           ) : (
             <div className={styles.emptyState} style={{ padding: '40px 0' }}>
@@ -267,7 +382,7 @@ export default function ProductInfiniteGrid({
               <p>There are no products listed under this subcategory yet.</p>
             </div>
           )}
-        </>
+        </div>
       )}
     </>
   );

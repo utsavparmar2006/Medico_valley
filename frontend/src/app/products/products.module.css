@@ -1357,6 +1357,14 @@
   object-fit: contain !important;
 }
 
+.categoryHeroBannerMobileVideo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 768 / 230;
+  object-fit: cover;
+}
+
 .productsDirectoryGrid {
   max-width: 1320px;
   margin: 0 auto;

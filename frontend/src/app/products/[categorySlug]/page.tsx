@@ -112,6 +112,7 @@ interface SubcategoryItem {
   description?: string;
   imageUrl?: string;
   heroBannerUrl?: string;
+  heroVideoUrl?: string;
   productCount?: number;
 }
 
@@ -188,6 +189,8 @@ export default async function CategoryProductsPage({ params, searchParams }: Pro
   const displayTitle = activeSubObj ? activeSubObj.name : category.name;
   const displaySubtitle = activeSubObj?.description || category.description;
 
+  const heroVideo = activeSubObj?.heroVideoUrl || '';
+
   const heroImage =
     activeSubObj?.heroBannerUrl ||
     activeSubObj?.imageUrl ||
@@ -249,7 +252,19 @@ export default async function CategoryProductsPage({ params, searchParams }: Pro
       <section className={styles.categoryHero}>
         {/* Background photo wrapper with blur filter & dark overlay */}
         <div className={styles.categoryHeroBgWrapper}>
-          {heroImage ? (
+          {heroVideo ? (
+            <video
+              src={heroVideo}
+              poster={heroImage || undefined}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              className={styles.categoryHeroImage}
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
+            />
+          ) : heroImage ? (
             <Image
               src={heroImage}
               alt={displayTitle}
@@ -296,16 +311,29 @@ export default async function CategoryProductsPage({ params, searchParams }: Pro
           )}
 
           {/* Dedicated Responsive Banner for Mobile/Tablet to prevent panoramic image cropping */}
-          {heroImage && (
+          {(heroImage || heroVideo) && (
             <div className={styles.categoryHeroBannerMobileCard}>
-              <Image
-                src={heroImage}
-                alt={displayTitle}
-                width={768}
-                height={230}
-                priority
-                className={styles.categoryHeroBannerMobileImg}
-              />
+              {heroVideo ? (
+                <video
+                  src={heroVideo}
+                  poster={heroImage}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  preload="metadata"
+                  className={styles.categoryHeroBannerMobileVideo}
+                />
+              ) : (
+                <Image
+                  src={heroImage}
+                  alt={displayTitle}
+                  width={768}
+                  height={230}
+                  priority
+                  className={styles.categoryHeroBannerMobileImg}
+                />
+              )}
             </div>
           )}
         </div>
@@ -317,6 +345,8 @@ export default async function CategoryProductsPage({ params, searchParams }: Pro
             categorySlug={categorySlug}
             initialProducts={products}
             initialHasMore={Boolean(result.pagination?.hasMore)}
+            initialTotalPages={result.pagination?.totalPages || 1}
+            initialTotalProducts={result.pagination?.total || products.length}
             subcategories={subcategories}
             initialSub={sub || 'all'}
           />

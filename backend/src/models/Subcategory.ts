@@ -6,6 +6,7 @@ export interface ISubcategory extends Document {
   description?: string;
   imageUrl?: string;
   heroBannerUrl?: string;
+  heroVideoUrl?: string;
   category: mongoose.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
@@ -18,6 +19,7 @@ const SubcategorySchema: Schema = new Schema(
     description: { type: String, default: '' },
     imageUrl: { type: String, default: '' },
     heroBannerUrl: { type: String, default: '' },
+    heroVideoUrl: { type: String, default: '' },
     category: { type: Schema.Types.ObjectId, ref: 'Category', required: true, index: true },
   },
   { timestamps: true }

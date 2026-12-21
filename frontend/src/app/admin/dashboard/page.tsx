@@ -25,6 +25,7 @@ interface SubcategoryObj {
   description?: string;
   imageUrl?: string;
   heroBannerUrl?: string;
+  heroVideoUrl?: string;
   category?: {
     _id: string;
     name: string;
@@ -218,6 +219,7 @@ export default function AdminDashboard() {
   const [editSubCategoryDesc, setEditSubCategoryDesc] = useState('');
   const [editSubCategoryImgUrl, setEditSubCategoryImgUrl] = useState('');
   const [editSubCategoryHeroBannerUrl, setEditSubCategoryHeroBannerUrl] = useState('');
+  const [editSubCategoryHeroVideoUrl, setEditSubCategoryHeroVideoUrl] = useState('');
   const [showConfirmDeleteSubcategoryModal, setShowConfirmDeleteSubcategoryModal] = useState<string | null>(null);
 
   // Search & Filtering states for Listings Tab
@@ -369,6 +371,7 @@ export default function AdminDashboard() {
   const [subCategoryDesc, setSubCategoryDesc] = useState('');
   const [subCategoryImgUrl, setSubCategoryImgUrl] = useState('');
   const [subCategoryHeroBannerUrl, setSubCategoryHeroBannerUrl] = useState('');
+  const [subCategoryHeroVideoUrl, setSubCategoryHeroVideoUrl] = useState('');
 
   // Form State: Products
   const [productName, setProductName] = useState('');
@@ -834,6 +837,7 @@ export default function AdminDashboard() {
             description: subCategoryDesc,
             imageUrl: subCategoryImgUrl,
             heroBannerUrl: subCategoryHeroBannerUrl,
+            heroVideoUrl: subCategoryHeroVideoUrl,
           }),
         });
 
@@ -846,6 +850,7 @@ export default function AdminDashboard() {
           setSubCategoryDesc('');
           setSubCategoryImgUrl('');
           setSubCategoryHeroBannerUrl('');
+          setSubCategoryHeroVideoUrl('');
           loadDashboardData();
           setActiveTab('overview');
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1117,6 +1122,7 @@ export default function AdminDashboard() {
     setEditSubCategoryDesc(sub.description || '');
     setEditSubCategoryImgUrl(sub.imageUrl || '');
     setEditSubCategoryHeroBannerUrl(sub.heroBannerUrl || '');
+    setEditSubCategoryHeroVideoUrl(sub.heroVideoUrl || '');
     setStatusMessage(null);
   };
 
@@ -1141,6 +1147,7 @@ export default function AdminDashboard() {
             description: editSubCategoryDesc,
             imageUrl: editSubCategoryImgUrl,
             heroBannerUrl: editSubCategoryHeroBannerUrl,
+            heroVideoUrl: editSubCategoryHeroVideoUrl,
           }),
         });
 
@@ -3638,6 +3645,46 @@ export default function AdminDashboard() {
                       <button
                         type="button"
                         onClick={() => setSubCategoryHeroBannerUrl('')}
+                        style={{ position: 'absolute', top: '6px', right: '6px', background: 'rgba(0,0,0,0.65)', color: '#fff', border: 'none', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px' }}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* 3. Hero Video (MP4 / WebM) */}
+                <div className={`${styles.inputGroup} ${styles.fullWidth}`}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '4px' }}>
+                    <label className={styles.label}>Hero Video (MP4 / WebM) <span style={{ fontSize: '0.75rem', fontWeight: 'normal', color: '#64748b' }}>(Optional)</span></label>
+                    <span style={{ fontSize: '0.72rem', background: '#fef3c7', color: '#92400e', padding: '2px 8px', borderRadius: '12px', fontWeight: 600 }}>Auto-Play Hero</span>
+                  </div>
+                  <p style={{ fontSize: '0.78rem', color: '#64748b', margin: '0 0 10px 0' }}>
+                    Looping background video for the subcategory page header. If set, it replaces the hero banner image on desktop and mobile.
+                  </p>
+                  <label className={styles.uploadBox}>
+                    <span className={styles.uploadText}>Click to upload Hero Video (MP4 / WebM)</span>
+                    <span className={styles.uploadSubtext}>Keep it short and compressed for fast loading</span>
+                    <input
+                      type="file"
+                      accept="video/mp4,video/webm,video/*"
+                      className={styles.fileInput}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const url = await handleFileUpload(file);
+                          if (url) setSubCategoryHeroVideoUrl(url);
+                        }
+                      }}
+                    />
+                  </label>
+
+                  {subCategoryHeroVideoUrl && (
+                    <div style={{ marginTop: '12px', position: 'relative', width: '100%', height: '120px', borderRadius: '10px', overflow: 'hidden', border: '1px solid #cbd5e1', background: '#0f172a' }}>
+                      <video src={subCategoryHeroVideoUrl} muted loop autoPlay playsInline style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <button
+                        type="button"
+                        onClick={() => setSubCategoryHeroVideoUrl('')}
                         style={{ position: 'absolute', top: '6px', right: '6px', background: 'rgba(0,0,0,0.65)', color: '#fff', border: 'none', borderRadius: '50%', width: '24px', height: '24px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px' }}
                       >
                         ✕
@@ -7042,6 +7089,8 @@ export default function AdminDashboard() {
                 borderRadius: '16px',
                 width: '100%',
                 maxWidth: '560px',
+                maxHeight: '90vh',
+                overflowY: 'auto',
                 padding: '32px',
                 boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
                 color: '#0f172a'
@@ -7179,6 +7228,57 @@ export default function AdminDashboard() {
                   ) : (
                     <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: '6px 0 0 0' }}>
                       No hero banner set (falls back to Card Image).
+                    </p>
+                  )}
+                </div>
+
+                {/* 3. Hero Video (MP4/WebM) */}
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                    <label style={{ fontSize: '0.85rem', fontWeight: 'bold', color: '#334155' }}>
+                      Hero Video (MP4 / WebM) <span style={{ fontSize: '0.75rem', fontWeight: 'normal', color: '#64748b' }}>(Optional)</span>
+                    </label>
+                    <span style={{ fontSize: '0.72rem', background: '#fef3c7', color: '#92400e', padding: '2px 8px', borderRadius: '12px', fontWeight: 600 }}>Auto-Play Hero</span>
+                  </div>
+                  <p style={{ fontSize: '0.75rem', color: '#64748b', margin: '0 0 8px 0' }}>
+                    Replaces the hero banner image with a looping background video (ideal for Immersive Room &amp; Simulation Centre Software).
+                  </p>
+                  <label className={styles.uploadBox} style={{ padding: '14px' }}>
+                    <span className={styles.uploadText}>Click to upload Hero Video (MP4 / WebM)</span>
+                    <input
+                      type="file"
+                      accept="video/mp4,video/webm,video/*"
+                      className={styles.fileInput}
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const url = await handleFileUpload(file);
+                          if (url) setEditSubCategoryHeroVideoUrl(url);
+                        }
+                      }}
+                    />
+                  </label>
+                  {editSubCategoryHeroVideoUrl ? (
+                    <div style={{ marginTop: '8px', position: 'relative', width: '100%', height: '120px', borderRadius: '8px', overflow: 'hidden', border: '1px solid #cbd5e1', background: '#0f172a' }}>
+                      <video
+                        src={editSubCategoryHeroVideoUrl}
+                        muted
+                        loop
+                        autoPlay
+                        playsInline
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setEditSubCategoryHeroVideoUrl('')}
+                        style={{ position: 'absolute', top: '4px', right: '4px', background: 'rgba(0,0,0,0.75)', color: '#fff', border: 'none', borderRadius: '50%', width: '22px', height: '22px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px' }}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  ) : (
+                    <p style={{ fontSize: '0.75rem', color: '#94a3b8', margin: '6px 0 0 0' }}>
+                      No hero video set (uses Hero Banner image).
                     </p>
                   )}
                 </div>
