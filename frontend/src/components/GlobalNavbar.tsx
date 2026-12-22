@@ -188,7 +188,7 @@ export default function GlobalNavbar() {
           onClick={(e) => handleNavClick(e, '/')}
         >
           <Image
-            src="/medico-valley-logo.svg"
+            src="/medico-valley-logo-dark.png"
             alt="MedicoValley Logo"
             width={170}
             height={102}
