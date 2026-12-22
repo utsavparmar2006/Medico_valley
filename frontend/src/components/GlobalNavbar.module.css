@@ -33,7 +33,7 @@
 }
 
 .logoIconWrap {
-  height: 62px;
+  height: 72px;
   width: auto;
   object-fit: contain;
   flex-shrink: 0;
@@ -256,7 +256,7 @@
   }
 
   .logoIconWrap {
-    height: 52px;
+    height: 58px;
     width: auto;
   }
 
