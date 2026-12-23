@@ -171,7 +171,10 @@ export default async function ProductDetailPage({ params }: Props) {
   const ytEmbedUrl = getYouTubeEmbedUrl(product.youtubeUrl);
 
   // Categories that use the full-width widescreen media showcase layout
-  const FULL_VIEW_MEDIA_CATEGORIES = ['immersive-room'];
+  const FULL_VIEW_MEDIA_CATEGORIES = [
+    'immersive-room',
+    'simulation-centre-mgt-software',
+  ];
   const isFullViewShowcase = FULL_VIEW_MEDIA_CATEGORIES.includes(
     (product.category?.slug || categorySlug || '').toLowerCase()
   );
