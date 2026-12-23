@@ -170,6 +170,12 @@ export default async function ProductDetailPage({ params }: Props) {
   const relatedProducts = await getRelatedProducts(categorySlug, productSlug, product.subcategory?.slug);
   const ytEmbedUrl = getYouTubeEmbedUrl(product.youtubeUrl);
 
+  // Categories that use the full-width widescreen media showcase layout
+  const FULL_VIEW_MEDIA_CATEGORIES = ['immersive-room'];
+  const isFullViewShowcase = FULL_VIEW_MEDIA_CATEGORIES.includes(
+    (product.category?.slug || categorySlug || '').toLowerCase()
+  );
+
   return (
     <div className={`${styles.productDetailPage} animate-fade-in`}>
       <div className={styles.productDetailShell}>
@@ -197,21 +203,31 @@ export default async function ProductDetailPage({ params }: Props) {
           </span>
         </Link>
 
-        <div className={styles.detailGrid}>
+        <div className={isFullViewShowcase ? styles.detailGridFullView : styles.detailGrid}>
           <ProductMediaGallery
             mediaUrls={product.mediaUrls}
             productName={product.name}
           />
 
-          <aside className={styles.infoSection}>
-            <div className={styles.productHeadingBlock}>
+          <aside className={isFullViewShowcase ? styles.infoSectionFullView : styles.infoSection}>
+            <div className={isFullViewShowcase ? styles.fullViewTitleCol : styles.productHeadingBlock}>
               <span className={styles.categoryTag}>
                 {product.category?.name} {product.subcategory?.name ? `• ${product.subcategory.name}` : ''}
               </span>
               <h1 className={styles.productTitle}>{product.name}</h1>
+
+              {isFullViewShowcase && product.showRating !== false && (
+                <div style={{ marginTop: '10px' }}>
+                  <ProductRatingWidget
+                    productId={product._id}
+                    productSlug={productSlug}
+                    categorySlug={categorySlug}
+                  />
+                </div>
+              )}
             </div>
 
-            {product.showRating !== false && (
+            {!isFullViewShowcase && product.showRating !== false && (
               <>
                 <ProductRatingWidget
                   productId={product._id}
@@ -222,14 +238,16 @@ export default async function ProductDetailPage({ params }: Props) {
               </>
             )}
 
-            <ProductActionButtons
-              productId={product._id}
-              productName={product.name}
-              productSlug={productSlug}
-              categoryName={product.category?.name || ''}
-              catalogUrl={product.catalogUrl}
-              ctaText={product.ctaText}
-            />
+            <div className={isFullViewShowcase ? styles.fullViewActionsCol : undefined}>
+              <ProductActionButtons
+                productId={product._id}
+                productName={product.name}
+                productSlug={productSlug}
+                categoryName={product.category?.name || ''}
+                catalogUrl={product.catalogUrl}
+                ctaText={product.ctaText}
+              />
+            </div>
           </aside>
         </div>
 

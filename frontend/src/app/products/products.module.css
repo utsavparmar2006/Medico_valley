@@ -1681,6 +1681,74 @@
   transition: opacity 0.3s ease;
 }
 
+/* ============================================================
+   Full-View Showcase Layout (Selected Visual Categories Only)
+   ============================================================ */
+.detailGridFullView {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  margin-bottom: 36px;
+}
+
+.detailGridFullView .mainMediaWrapper {
+  height: clamp(360px, 64vh, 680px);
+  border-radius: 22px;
+  background: #0b1220;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+}
+
+.detailGridFullView .mainMedia {
+  padding: 0;
+  object-fit: cover;
+}
+
+.infoSectionFullView {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  width: 100%;
+  padding: 24px 28px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+}
+
+.fullViewTitleCol {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fullViewActionsCol {
+  flex: 0 0 360px;
+  max-width: 100%;
+}
+
+@media (max-width: 900px) {
+  .detailGridFullView .mainMediaWrapper {
+    height: clamp(260px, 46vh, 420px);
+    border-radius: 16px;
+  }
+
+  .infoSectionFullView {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .fullViewActionsCol {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+}
+
 .galleryArrowLeft,
 .galleryArrowRight {
   position: absolute;
