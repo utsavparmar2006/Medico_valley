@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import ProductInfiniteGrid from '@/components/ProductInfiniteGrid';
 import CategoryNavigation from '@/components/CategoryNavigation';
 import styles from '../products.module.css';
@@ -179,6 +180,20 @@ export default async function CategoryProductsPage({ params, searchParams }: Pro
   }
 
   const { category, data: products, subcategories = [] } = result;
+  const totalProducts =
+    typeof result.pagination?.total === 'number' ? result.pagination.total : products.length;
+
+  // If a category (with no subcategories) or a selected subcategory has only 1 product,
+  // redirect directly to that product's detail page.
+  const isSingleProductCategory =
+    !sub && subcategories.length === 0 && totalProducts === 1 && products.length === 1;
+  const isSingleProductSubcategory =
+    Boolean(sub) && totalProducts === 1 && products.length === 1;
+
+  if (isSingleProductCategory || isSingleProductSubcategory) {
+    redirect(`/products/${categorySlug}/${products[0].slug}`);
+  }
+
   const activeCategory = categories.find((item: CategoryItem) => item.slug === category.slug);
 
   // Active subcategory resolution

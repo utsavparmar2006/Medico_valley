@@ -174,13 +174,27 @@ export default async function ProductDetailPage({ params }: Props) {
     <div className={`${styles.productDetailPage} animate-fade-in`}>
       <div className={styles.productDetailShell}>
         <Link
-          href={product.subcategory?.slug ? `/products/${categorySlug}?sub=${product.subcategory.slug}` : `/products/${categorySlug}`}
+          href={
+            relatedProducts.length === 0
+              ? product.subcategory?.slug
+                ? `/products/${categorySlug}`
+                : '/products'
+              : product.subcategory?.slug
+              ? `/products/${categorySlug}?sub=${product.subcategory.slug}`
+              : `/products/${categorySlug}`
+          }
           className={styles.productBreadcrumb}
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ transform: 'rotate(180deg)' }}>
             <path d="M5 12h14M12 5l7 7-7 7" />
           </svg>
-          <span>Back to {product.subcategory?.name || product.category?.name} List</span>
+          <span>
+            {relatedProducts.length === 0
+              ? product.subcategory?.slug
+                ? `Back to ${product.category?.name}`
+                : 'Back to All Products'
+              : `Back to ${product.subcategory?.name || product.category?.name} List`}
+          </span>
         </Link>
 
         <div className={styles.detailGrid}>
