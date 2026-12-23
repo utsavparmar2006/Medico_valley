@@ -1693,7 +1693,9 @@
 }
 
 .detailGridFullView .mainMediaWrapper {
-  height: clamp(360px, 64vh, 680px);
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
   border-radius: 22px;
   background: #0b1220;
   border: 1px solid #cbd5e1;
@@ -1702,7 +1704,7 @@
 
 .detailGridFullView .mainMedia {
   padding: 0;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .infoSectionFullView {
@@ -1732,7 +1734,8 @@
 
 @media (max-width: 900px) {
   .detailGridFullView .mainMediaWrapper {
-    height: clamp(260px, 46vh, 420px);
+    height: auto;
+    aspect-ratio: 16 / 9;
     border-radius: 16px;
   }
 
