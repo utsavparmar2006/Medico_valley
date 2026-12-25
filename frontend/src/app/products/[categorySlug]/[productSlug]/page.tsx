@@ -351,6 +351,7 @@ export default async function ProductDetailPage({ params }: Props) {
                           src={firstMedia}
                           alt={relatedProduct.name}
                           fill
+                          unoptimized
                           sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 25vw"
                         />
                       ) : (

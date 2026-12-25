@@ -674,6 +674,7 @@ export default function Home() {
                           src={cat.imageUrl}
                           alt={cat.name}
                           fill
+                          unoptimized
                           sizes="(max-width: 1024px) 100vw, 50vw"
                           className={styles.swipeImage}
                           priority={index === 0}

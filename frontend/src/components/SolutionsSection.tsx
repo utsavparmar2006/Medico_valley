@@ -203,6 +203,7 @@ export default function SolutionsSection() {
                     src={item.imageUrl}
                     alt={item.title}
                     fill
+                    unoptimized
                     sizes="(max-width: 768px) 100vw, 400px"
                     style={{
                       objectFit: 'cover',
