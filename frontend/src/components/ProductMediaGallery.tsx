@@ -78,7 +78,12 @@ export default function ProductMediaGallery({ mediaUrls, productName, youtubeUrl
           </div>
         ) : activeItem.type === 'video' ? (
           <video
+            key={activeItem.url}
             src={activeItem.url}
+            autoPlay
+            muted
+            loop
+            playsInline
             controls
             className={styles.mainMedia}
           />
