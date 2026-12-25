@@ -69,6 +69,7 @@ function SectorCardItem({ sector, index }: SectorCardItemProps) {
           src={sector.defaultImg}
           alt={sector.title}
           fill
+          unoptimized
           sizes="(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 25vw"
           className={styles.cardSectorImage}
           priority={index === 0}
@@ -77,6 +78,7 @@ function SectorCardItem({ sector, index }: SectorCardItemProps) {
           src={hoverImageSrc}
           alt={`${sector.title} Hover`}
           fill
+          unoptimized
           sizes="(max-width: 640px) 100vw, (max-width: 1200px) 50vw, 25vw"
           className={`${styles.cardSectorImage} ${styles.cardSectorImageHover}`}
         />

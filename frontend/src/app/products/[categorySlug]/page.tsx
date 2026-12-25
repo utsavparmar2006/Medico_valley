@@ -284,6 +284,7 @@ export default async function CategoryProductsPage({ params, searchParams }: Pro
               src={heroImage}
               alt={displayTitle}
               fill
+              unoptimized
               priority
               sizes="100vw"
               className={styles.categoryHeroImage}
@@ -345,6 +346,7 @@ export default async function CategoryProductsPage({ params, searchParams }: Pro
                   alt={displayTitle}
                   width={768}
                   height={230}
+                  unoptimized
                   priority
                   className={styles.categoryHeroBannerMobileImg}
                 />

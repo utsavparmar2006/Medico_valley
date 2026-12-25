@@ -91,6 +91,7 @@ export default async function BlogDetailPage({ params }: Props) {
               src={article.imageUrl}
               alt={article.title}
               fill
+              unoptimized
               priority
               sizes="(max-width: 1000px) 100vw, 1000px"
               className={styles.heroImage}

@@ -47,6 +47,7 @@ export default function CategoryCard({ cat, index }: CategoryCardProps) {
               src={cat.imageUrl || cat.productImage}
               alt={cat.name}
               fill
+              unoptimized
               sizes="(max-width: 768px) 100vw, 33vw"
               style={{
                 objectFit: 'contain',

@@ -92,6 +92,7 @@ export default function ProductMediaGallery({ mediaUrls, productName, youtubeUrl
             src={activeItem.url}
             alt={`${productName} Media`}
             fill
+            unoptimized
             priority={safeIndex === 0}
             sizes="(max-width: 768px) 100vw, 50vw"
             style={{ objectFit: 'contain' }}
@@ -171,6 +172,7 @@ export default function ProductMediaGallery({ mediaUrls, productName, youtubeUrl
                     src={item.url}
                     alt={`${productName} thumbnail ${index + 1}`}
                     fill
+                    unoptimized
                     sizes="80px"
                     style={{ objectFit: 'contain', padding: '6px' }}
                   />

@@ -82,6 +82,7 @@ export default function BlogInfiniteGrid({ allArticles, pageSize }: Props) {
                     src={article.imageUrl}
                     alt={article.title}
                     fill
+                    unoptimized
                     sizes="(max-width: 640px) 100vw, 500px"
                     className={styles.cardImage}
                   />

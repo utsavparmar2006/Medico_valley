@@ -81,6 +81,7 @@ function ProductCardItem({ prod, categorySlug }: ProductCardProps) {
               src={prod.mediaUrls[0]}
               alt={prod.name}
               fill
+              unoptimized
               sizes="(max-width: 640px) 50vw, (max-width: 900px) 50vw, 25vw"
               className={styles.productImageOnly}
             />
@@ -205,6 +206,7 @@ export default function ProductInfiniteGrid({
                       src={sub.imageUrl}
                       alt={sub.name}
                       fill
+                      unoptimized
                       sizes="(max-width: 640px) 50vw, (max-width: 900px) 50vw, 25vw"
                       className={styles.productImageOnly}
                     />
