@@ -122,6 +122,8 @@ export default function PremiumFooter() {
               <img
                 src="/medico-valley-logo.svg"
                 alt="MedicoValley Logo"
+                loading="lazy"
+                decoding="async"
                 style={{ height: '64px', width: 'auto', objectFit: 'contain' }}
               />
             </div>

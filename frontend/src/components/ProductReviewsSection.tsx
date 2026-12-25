@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { getBackendUrl } from '@/utils/api';
 
 interface ReviewItem {
@@ -31,7 +31,6 @@ export default function ProductReviewsSection({ productId, productName }: Props)
   const [ratingCount, setRatingCount] = useState<number>(0);
   const [breakdown, setBreakdown] = useState<Breakdown>({ 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 });
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   // Form State
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
@@ -45,13 +44,7 @@ export default function ProductReviewsSection({ productId, productName }: Props)
   const [submitMessage, setSubmitMessage] = useState<string>('');
   const [submitError, setSubmitError] = useState<string>('');
 
-  // Fetch live reviews and breakdown on mount
-  useEffect(() => {
-    fetchReviews();
-  }, [productId]);
-
-  const fetchReviews = async () => {
-    setIsLoading(true);
+  const fetchReviews = useCallback(async () => {
     try {
       const res = await fetch(getBackendUrl(`http://127.0.0.1:5001/api/public/products/${productId}/reviews`));
       if (res.ok) {
@@ -65,10 +58,13 @@ export default function ProductReviewsSection({ productId, productName }: Props)
       }
     } catch (err) {
       console.error('Error fetching reviews:', err);
-    } finally {
-      setIsLoading(false);
     }
-  };
+  }, [productId]);
+
+  // Fetch live reviews and breakdown on mount
+  useEffect(() => {
+    fetchReviews();
+  }, [fetchReviews]);
 
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,7 +116,7 @@ export default function ProductReviewsSection({ productId, productName }: Props)
       } else {
         setSubmitError(data.message || 'Failed to submit review.');
       }
-    } catch (err: any) {
+    } catch {
       setSubmitError('Error submitting review. Please try again.');
     } finally {
       setIsSubmitting(false);

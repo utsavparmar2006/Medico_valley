@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { getBackendUrl } from '@/utils/api';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -40,7 +39,6 @@ interface ProductCardProps {
 }
 
 function ProductCardItem({ prod, categorySlug }: ProductCardProps) {
-  const router = useRouter();
   const [isHovered, setIsHovered] = useState(false);
   const cardRef = useRef<HTMLAnchorElement | null>(null);
 
@@ -110,7 +108,6 @@ export default function ProductInfiniteGrid({
   subcategories = [],
   initialSub = 'all',
 }: Props) {
-  const router = useRouter();
   const [products, setProducts] = useState(initialProducts);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(
@@ -121,7 +118,6 @@ export default function ProductInfiniteGrid({
   );
   const [loading, setLoading] = useState(false);
   const [activeSub, setActiveSub] = useState<string>(initialSub || 'all');
-  const [subLoading, setSubLoading] = useState(false);
   const gridTopRef = useRef<HTMLDivElement | null>(null);
 
   // Sync state with props when Server Components refresh/revalidate
@@ -143,14 +139,6 @@ export default function ProductInfiniteGrid({
       setActiveSub(initialSub);
     }
   }, [initialSub]);
-
-  const handleSubChange = (slug: string) => {
-    if (slug === activeSub) return;
-    const nextUrl = slug === 'all'
-      ? `/products/${categorySlug}`
-      : `/products/${categorySlug}?sub=${slug}`;
-    router.push(nextUrl);
-  };
 
   const handlePageChange = async (targetPage: number) => {
     if (targetPage === page || targetPage < 1 || targetPage > totalPages || loading) return;
@@ -266,11 +254,7 @@ export default function ProductInfiniteGrid({
             </div>
           )}
 
-          {subLoading ? (
-            <div style={{ textAlign: 'center', padding: '40px 0', color: '#64748b' }}>
-              Loading products...
-            </div>
-          ) : products.length > 0 ? (
+          {products.length > 0 ? (
             <>
               <div className={`${styles.grid} ${styles.categoryProductGrid}`}>
                 {products.map((prod) => (

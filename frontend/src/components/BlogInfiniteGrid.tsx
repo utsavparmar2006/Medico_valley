@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import styles from '@/app/blog/blog.module.css';
@@ -13,18 +12,6 @@ interface Props {
 }
 
 export default function BlogInfiniteGrid({ allArticles, pageSize }: Props) {
-  const router = useRouter();
-
-  if (allArticles.length === 0) {
-    return (
-      <div style={{ textAlign: 'center', padding: '100px 20px', color: 'rgba(255, 255, 255, 0.5)', background: 'rgba(255,255,255,0.02)', border: '1px dashed rgba(255,255,255,0.1)', borderRadius: '16px', margin: '40px auto', maxWidth: '600px' }}>
-        <span className="material-symbols-outlined" style={{ fontSize: '56px', marginBottom: '16px', color: '#0A8D93', display: 'inline-block' }}>article</span>
-        <h3 style={{ fontSize: '1.25rem', fontWeight: 600, color: 'white', marginBottom: '8px' }}>No Blog Articles Found</h3>
-        <p style={{ fontSize: '0.92rem', maxWidth: '380px', margin: '0 auto', lineHeight: '1.5' }}>We are updating our catalog with new educational resources and clinical insights. Please check back soon!</p>
-      </div>
-    );
-  }
-
   const [articles, setArticles] = useState<Article[]>([]);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -66,12 +53,21 @@ export default function BlogInfiniteGrid({ allArticles, pageSize }: Props) {
     return () => observer.disconnect();
   }, [hasMore, loading, page, pageSize, allArticles]);
 
+  if (allArticles.length === 0) {
+    return (
+      <div style={{ textAlign: 'center', padding: '100px 20px', color: 'rgba(255, 255, 255, 0.5)', background: 'rgba(255,255,255,0.02)', border: '1px dashed rgba(255,255,255,0.1)', borderRadius: '16px', margin: '40px auto', maxWidth: '600px' }}>
+        <span className="material-symbols-outlined" style={{ fontSize: '56px', marginBottom: '16px', color: '#0A8D93', display: 'inline-block' }}>article</span>
+        <h3 style={{ fontSize: '1.25rem', fontWeight: 600, color: 'white', marginBottom: '8px' }}>No Blog Articles Found</h3>
+        <p style={{ fontSize: '0.92rem', maxWidth: '380px', margin: '0 auto', lineHeight: '1.5' }}>We are updating our catalog with new educational resources and clinical insights. Please check back soon!</p>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className={styles.blogGrid}>
         {articles.map((article) => {
           const articleId = article.id || article._id || '';
-          const articleDate = article.date || (article.createdAt ? new Date(article.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }) : '');
           return (
             <Link
               key={articleId}

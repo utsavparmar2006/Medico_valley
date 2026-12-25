@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import CategoryInfiniteGrid from '@/components/CategoryInfiniteGrid';
 import CategoryNavigation from '@/components/CategoryNavigation';
 import { getBackendUrl } from '@/utils/api';

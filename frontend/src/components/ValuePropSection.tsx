@@ -2,7 +2,6 @@
 
 import { useRef, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import Image from 'next/image';
 import { getBackendUrl } from '@/utils/api';
 import gsap from 'gsap';
@@ -113,7 +112,6 @@ function SectorCardItem({ sector, index }: SectorCardItemProps) {
 }
 
 export default function ValuePropSection() {
-  const router = useRouter();
   const sectionRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 

@@ -31,19 +31,6 @@ interface Category {
   displayOrder?: number;
 }
 
-interface Product {
-  _id: string;
-  name: string;
-  slug: string;
-  description: string;
-  mediaUrls: string[];
-  category?: {
-    _id: string;
-    name: string;
-    slug: string;
-  };
-}
-
 const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   'anatomy-models': 'Learning anatomy is the first crucial step towards understanding medicine. This portal offers the highest range of Anatomy Models in India - helping students, professors, and patients in visualizing 3D anatomy!',
   'medical-simulators': 'Our highest range of Medical Simulators in India, offers a risk free environment, brings further advancement to clinical skills, and promotes quantifiable training.',
@@ -54,21 +41,17 @@ const HERO_VIDEO_SRC = "/hero_video.mp4";
 
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const carouselRef = useRef<HTMLDivElement>(null);
 
   // Hero media ref
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const mediaWrapperRef = useRef<HTMLDivElement>(null);
 
-  const [isHovered, setIsHovered] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
 
   // Redesigned Catalog States & Refs
-  const [products, setProducts] = useState<Product[]>([]);
-  const [productsLoading, setProductsLoading] = useState(true);
-  const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
+  const [hoveredCategory] = useState<string | null>(null);
 
   const catalogSectionRef = useRef<HTMLDivElement>(null);
 
@@ -78,7 +61,6 @@ export default function Home() {
   const heroTaglineRef = useRef<HTMLSpanElement>(null);
   const heroSubtitleRef = useRef<HTMLParagraphElement>(null);
   const heroCtaWrapperRef = useRef<HTMLDivElement>(null);
-  const catalogHeaderRef = useRef<HTMLDivElement>(null);
 
   const scrollToTargetHash = (smooth = true) => {
     if (typeof window === "undefined") return false;
@@ -171,9 +153,9 @@ export default function Home() {
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
 
-  // Refresh ScrollTrigger layout once products and categories load and re-align to hash
+  // Refresh ScrollTrigger layout once categories load and re-align to hash
   useEffect(() => {
-    if (!categoriesLoading && !productsLoading) {
+    if (!categoriesLoading) {
       const refresh = () => {
         ScrollTrigger.sort();
         ScrollTrigger.refresh();
@@ -193,39 +175,12 @@ export default function Home() {
         window.removeEventListener("load", refresh);
       };
     }
-  }, [categoriesLoading, productsLoading]);
-
-  // Fetch active products on mount
-  useEffect(() => {
-    async function fetchProducts() {
-      try {
-        const targetUrl = getBackendUrl("http://localhost:5001/api/public/products");
-        const res = await fetch(`${targetUrl}?t=${Date.now()}`, {
-          cache: 'no-store',
-          headers: {
-            'Cache-Control': 'no-cache',
-            'Pragma': 'no-cache',
-          },
-        }).catch(() => null);
-        if (res && res.ok) {
-          const data = await res.json().catch(() => null);
-          if (data && data.success) {
-            setProducts(data.data);
-          }
-        }
-      } catch (err) {
-        console.error("Error fetching products:", err);
-      } finally {
-        setProductsLoading(false);
-      }
-    }
-    fetchProducts();
-  }, []);
+  }, [categoriesLoading]);
 
   // Organic subtle float loops for floating category images
   useGSAP(
     () => {
-      if (categoriesLoading || productsLoading || !catalogSectionRef.current) return;
+      if (categoriesLoading || !catalogSectionRef.current) return;
       const innerImages = catalogSectionRef.current.querySelectorAll(".floating-inner-img");
       innerImages.forEach((img: any, i) => {
         gsap.to(img, {
@@ -239,7 +194,7 @@ export default function Home() {
         });
       });
     },
-    { scope: catalogSectionRef, dependencies: [categoriesLoading, productsLoading, products] }
+    { scope: catalogSectionRef, dependencies: [categoriesLoading] }
   );
 
   // Hover transitions controlled by GSAP Context
@@ -275,14 +230,6 @@ export default function Home() {
     { dependencies: [hoveredCategory], scope: catalogSectionRef }
   );
 
-  const handleCatalogMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    // Left empty to prevent images from drifting on mouse move
-  };
-
-  const handleCatalogMouseLeave = () => {
-    setHoveredCategory(null);
-  };
-
   useEffect(() => {
     async function fetchCategories() {
       try {
@@ -301,7 +248,7 @@ export default function Home() {
             setCategories(sorted);
           }
         }
-      } catch (err) {
+      } catch {
         // Silently catch fetch connection drop
       } finally {
         setCategoriesLoading(false);
@@ -355,61 +302,12 @@ export default function Home() {
 
   const springConfig = { stiffness: 100, damping: 22, mass: 0.5 };
 
-  // Glass card movement and rotation (5-10px parallax)
-  const cardTranslateX = useSpring(useTransform(mouseX, [-0.5, 0.5], [-12, 12]), springConfig);
-  const cardTranslateY = useSpring(useTransform(mouseY, [-0.5, 0.5], [-12, 12]), springConfig);
-  const cardRotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [6, -6]), springConfig);
-  const cardRotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-6, 6]), springConfig);
-
   // Background floating elements parallax (opposite directions for 3D depth)
   const layer1X = useSpring(useTransform(mouseX, [-0.5, 0.5], [35, -35]), springConfig);
   const layer1Y = useSpring(useTransform(mouseY, [-0.5, 0.5], [35, -35]), springConfig);
 
   const layer2X = useSpring(useTransform(mouseX, [-0.5, 0.5], [-20, 20]), springConfig);
   const layer2Y = useSpring(useTransform(mouseY, [-0.5, 0.5], [-20, 20]), springConfig);
-
-  // Magnetic button motion variables
-  const btnRef = useRef<HTMLButtonElement>(null);
-  const btnX = useMotionValue(0);
-  const btnY = useMotionValue(0);
-  const springBtnX = useSpring(btnX, { stiffness: 180, damping: 15 });
-  const springBtnY = useSpring(btnY, { stiffness: 180, damping: 15 });
-
-  const handleBtnMouseMove = (e: React.MouseEvent) => {
-    if (btnRef.current) {
-      const { left, top, width, height } = btnRef.current.getBoundingClientRect();
-      const centerX = left + width / 2;
-      const centerY = top + height / 2;
-      const distX = e.clientX - centerX;
-      const distY = e.clientY - centerY;
-      btnX.set(distX * 0.35);
-      btnY.set(distY * 0.35);
-    }
-  };
-
-  const handleBtnMouseLeave = () => {
-    btnX.set(0);
-    btnY.set(0);
-  };
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const { clientX, clientY, currentTarget } = e;
-    const { width, height, left, top } = currentTarget.getBoundingClientRect();
-    const xVal = (clientX - left) / width - 0.5;
-    const yVal = (clientY - top) / height - 0.5;
-    mouseX.set(xVal);
-    mouseY.set(yVal);
-  };
-
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-    setIsHovered(false);
-  };
-
-  const handleMouseEnter = () => {
-    setIsHovered(true);
-  };
 
   // Autoplay hero video smoothly
   useEffect(() => {
@@ -705,7 +603,6 @@ export default function Home() {
             <div ref={heroCtaWrapperRef} className={styles.heroCtaWrapper}>
               <Link href="/contact-us" style={{ textDecoration: 'none' }}>
                 <button
-                  ref={btnRef}
                   className={styles.ctaButton}
                 >
                   <span>Book Your free Consultation</span>

@@ -732,7 +732,7 @@ export default function AdminDashboard() {
         } else {
           setStatusMessage({ type: 'error', text: data.message || 'Blog operation failed.' });
         }
-      } catch (err) {
+      } catch {
         setStatusMessage({ type: 'error', text: 'Could not connect to database.' });
       }
     });
@@ -756,7 +756,7 @@ export default function AdminDashboard() {
         } else {
           setStatusMessage({ type: 'error', text: data.message || 'Failed to delete blog.' });
         }
-      } catch (err) {
+      } catch {
         setStatusMessage({ type: 'error', text: 'Could not delete blog article.' });
       }
     });
@@ -808,7 +808,7 @@ export default function AdminDashboard() {
         } else {
           setStatusMessage({ type: 'error', text: data.message || 'Category creation failed.' });
         }
-      } catch (err) {
+      } catch {
         setStatusMessage({ type: 'error', text: 'Could not connect to database.' });
       }
     });
@@ -857,7 +857,7 @@ export default function AdminDashboard() {
         } else {
           setStatusMessage({ type: 'error', text: data.message || 'Subcategory creation failed.' });
         }
-      } catch (err) {
+      } catch {
         setStatusMessage({ type: 'error', text: 'Could not connect to database.' });
       }
     });
@@ -931,7 +931,7 @@ export default function AdminDashboard() {
         } else {
           setStatusMessage({ type: 'error', text: data.message || 'Product creation failed.' });
         }
-      } catch (err) {
+      } catch {
         setStatusMessage({ type: 'error', text: 'Could not connect to database.' });
       }
     });
@@ -1107,7 +1107,7 @@ export default function AdminDashboard() {
         setStatusMessage({ type: 'error', text: data.message || 'Product deletion failed.' });
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-    } catch (err) {
+    } catch {
       setStatusMessage({ type: 'error', text: 'Could not delete product.' });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1327,7 +1327,7 @@ export default function AdminDashboard() {
         } else {
           setStatusMessage({ type: 'error', text: data.message || 'Card creation failed.' });
         }
-      } catch (err) {
+      } catch {
         setStatusMessage({ type: 'error', text: 'Could not connect to database.' });
       }
     });
@@ -1369,7 +1369,7 @@ export default function AdminDashboard() {
         } else {
           setStatusMessage({ type: 'error', text: data.message || 'Card update failed.' });
         }
-      } catch (err) {
+      } catch {
         setStatusMessage({ type: 'error', text: 'Could not connect to database.' });
       }
     });
@@ -1399,7 +1399,7 @@ export default function AdminDashboard() {
       } else {
         setStatusMessage({ type: 'error', text: data.message || 'Card deletion failed.' });
       }
-    } catch (err) {
+    } catch {
       setStatusMessage({ type: 'error', text: 'Could not delete card.' });
     }
   };
@@ -1485,7 +1485,7 @@ export default function AdminDashboard() {
         } else {
           setStatusMessage({ type: 'error', text: data.message || 'Action failed.' });
         }
-      } catch (err) {
+      } catch {
         setStatusMessage({ type: 'error', text: 'Could not connect to database.' });
       }
     });
@@ -1510,7 +1510,7 @@ export default function AdminDashboard() {
       } else {
         setStatusMessage({ type: 'error', text: data.message || 'Deletion failed.' });
       }
-    } catch (err) {
+    } catch {
       setStatusMessage({ type: 'error', text: 'Could not delete client.' });
     }
   };
@@ -3166,7 +3166,7 @@ export default function AdminDashboard() {
                           key="subs-empty"
                         >
                           <span className="material-symbols-outlined" style={{ fontSize: '48px' }}>search_off</span>
-                          <p>No subcategories match your search query: "{searchQuery}"</p>
+                          <p>No subcategories match your search query: &quot;{searchQuery}&quot;</p>
                         </motion.div>
                       );
                     })()
@@ -3244,7 +3244,7 @@ export default function AdminDashboard() {
                           key="cats-empty"
                         >
                           <span className="material-symbols-outlined" style={{ fontSize: '48px' }}>search_off</span>
-                          <p>No categories match your search query: "{searchQuery}"</p>
+                          <p>No categories match your search query: &quot;{searchQuery}&quot;</p>
                         </motion.div>
                       );
                     })()
@@ -4347,7 +4347,7 @@ export default function AdminDashboard() {
                     <span className="material-symbols-outlined" style={{ fontSize: '42px', color: '#0a8d93' }}>search_off</span>
                     <h3 style={{ margin: '8px 0 4px', fontSize: '1.1rem', color: '#0f172a' }}>No inquiries found</h3>
                     <p style={{ margin: 0, fontSize: '0.88rem', color: '#64748b' }}>
-                      No records match "{inquirySearchQuery}" {inquiryStatusFilter !== 'All' ? `with status "${inquiryStatusFilter}"` : ''}.
+                      No records match &quot;{inquirySearchQuery}&quot; {inquiryStatusFilter !== 'All' ? `with status "${inquiryStatusFilter}"` : ''}.
                     </p>
                     <button
                       type="button"
@@ -4691,7 +4691,7 @@ export default function AdminDashboard() {
                     }}>
                       <span className="material-symbols-outlined" style={{ fontSize: '32px', color: '#0a8d93', marginBottom: '8px' }}>info</span>
                       <p>
-                        <strong>Maximum limit of 5 cards reached.</strong> The "Add Card" button is hidden.
+                        <strong>Maximum limit of 5 cards reached.</strong> The &quot;Add Card&quot; button is hidden.
                         To add a different card, you must first edit an existing card or delete one (note: deletion is only allowed if count &gt; 5).
                       </p>
                     </div>
@@ -4736,7 +4736,7 @@ export default function AdminDashboard() {
                   {blogsList.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '40px 20px', color: '#64748B' }}>
                       <span className="material-symbols-outlined" style={{ fontSize: '48px', color: 'var(--primary)', marginBottom: '8px' }}>article</span>
-                      <p>No blog articles found. Click "+ Add Blog Post" to publish one.</p>
+                      <p>No blog articles found. Click &quot;+ Add Blog Post&quot; to publish one.</p>
                     </div>
                   ) : (
                     <div style={{ overflowX: 'auto' }}>
@@ -5112,7 +5112,7 @@ export default function AdminDashboard() {
 
                           <div style={{ background: '#f0fdfa', borderLeft: '3px solid #0a8d93', padding: '12px 16px', borderRadius: '8px' }}>
                             <p style={{ fontSize: '0.88rem', color: '#334155', fontStyle: 'italic', margin: 0, lineHeight: '1.5' }}>
-                              "{client.testimonial}"
+                              &quot;{client.testimonial}&quot;
                             </p>
                           </div>
 
@@ -5164,7 +5164,7 @@ export default function AdminDashboard() {
                     Our Sectors (Lab Cards)
                   </h2>
                   <p style={{ fontSize: '0.88rem', color: '#475569', margin: '4px 0 0 0' }}>
-                    Manage the sector lab cards displayed under "Our Sectors" on the home page.
+                    Manage the sector lab cards displayed under &quot;Our Sectors&quot; on the home page.
                   </p>
                 </div>
                 {!isCreatingSector && (

@@ -14,20 +14,7 @@ interface Props {
 export default function ProductRatingWidget({
   productId,
   productSlug,
-  categorySlug,
-  brandName,
-  catalogId,
 }: Props) {
-  // Generate deterministic catalog number and brand name fallback if not explicitly passed
-  const hash = productId ? productId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) : 1000;
-  const catalogNo = catalogId || String(1020100 + (hash % 9000));
-
-  const displayBrand = brandName || (
-    categorySlug === 'anatomy-models' ? '3B Scientific - Germany' :
-    categorySlug === 'medical-simulators' ? 'Simulaids - USA' :
-    'Gaumard Scientific - USA'
-  );
-
   const [avgRating, setAvgRating] = useState<number>(0);
   const [reviewsCount, setReviewsCount] = useState<number>(0);
   const [userRating, setUserRating] = useState<number | null>(null);

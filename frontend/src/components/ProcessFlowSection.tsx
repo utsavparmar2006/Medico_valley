@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 
 const PROCESS_STEPS = [
   {
@@ -234,12 +235,12 @@ export default function ProcessFlowSection() {
                       pointerEvents: activeStep === idx ? 'auto' : 'none',
                     }}
                   >
-                    <img
+                    <Image
                       src={step.bgImage}
                       alt={step.title}
+                      fill
+                      sizes="(max-width: 900px) 100vw, 45vw"
                       style={{
-                        width: '100%',
-                        height: '100%',
                         objectFit: 'contain',
                         background: '#ffffff',
                       }}
@@ -325,6 +326,7 @@ export default function ProcessFlowSection() {
 
                   {/* Mobile Image Display (Only visible on mobile screens) */}
                   <div className="mobile-step-img" style={{
+                    position: 'relative',
                     width: '100%',
                     maxWidth: '420px',
                     aspectRatio: '1 / 1',
@@ -336,10 +338,12 @@ export default function ProcessFlowSection() {
                     boxShadow: '0 4px 18px rgba(15, 23, 42, 0.05)',
                     background: '#ffffff',
                   }}>
-                    <img
+                    <Image
                       src={step.bgImage}
                       alt={step.title}
-                      style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
+                      fill
+                      sizes="420px"
+                      style={{ objectFit: 'contain' }}
                     />
                   </div>
 

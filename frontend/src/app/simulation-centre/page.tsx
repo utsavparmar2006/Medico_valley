@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
+import Image from 'next/image';
 import GlobalNavbar from '@/components/GlobalNavbar';
 import PremiumFooter from '@/components/PremiumFooter';
 import RequestQuoteModal from '@/components/RequestQuoteModal';
@@ -176,15 +177,6 @@ export default function SimulationCentrePage() {
     { step: '04', title: 'Execution & Handover', desc: 'Turnkey installation, AV calibration, and faculty operational training.', icon: '🏆' },
   ];
 
-  const trustBadges = [
-    { icon: '🏫', label: '50+ Medical Colleges' },
-    { icon: '🌍', label: 'Pan-India Delivery' },
-    { icon: '🏅', label: 'ISO-Compliant Design' },
-    { icon: '⚡', label: 'Turnkey Execution' },
-    { icon: '🛡️', label: 'Post-Setup Support' },
-    { icon: '📋', label: 'NMC-Ready Layouts' },
-  ];
-
   return (
     <div className={styles.pageWrapper}>
       <GlobalNavbar />
@@ -239,9 +231,13 @@ export default function SimulationCentrePage() {
 
             <div className={styles.heroGraphicBox}>
               <div className={styles.heroImageWrapper}>
-                <img
+                <Image
                   src="https://medico-valley-media-production.s3.ap-south-1.amazonaws.com/uploads/simulation_hero.png"
                   alt="Clinical Simulation Training Centre"
+                  width={1024}
+                  height={1024}
+                  sizes="(max-width: 900px) 100vw, 50vw"
+                  fetchPriority="high"
                   className={styles.heroImage}
                 />
                 {/* Floating badge */}

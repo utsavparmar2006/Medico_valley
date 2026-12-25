@@ -74,6 +74,8 @@ export default function InstitutionTrustSection() {
                     <img
                       src={client.logoUrl ? (client.logoUrl.startsWith('http') ? client.logoUrl : getBackendUrl(`http://127.0.0.1:5001${client.logoUrl}`)) : ''}
                       alt={client.name}
+                      loading="lazy"
+                      decoding="async"
                       className={styles.clientLogoImage}
                     />
                   </div>

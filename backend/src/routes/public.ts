@@ -1486,19 +1486,6 @@ router.get('/blogs/:slug', async (req, res) => {
   }
 });
 
-// ==========================================
-// PUBLIC CLIENTS ENDPOINTS
-// ==========================================
-router.get('/clients', async (req, res) => {
-  try {
-    const clients = await Client.find({}).sort({ displayOrder: 1 }).lean();
-    return res.json({ success: true, data: clients });
-  } catch (error: any) {
-    console.error('Fetch clients error:', error);
-    return res.status(500).json({ message: 'Internal server error', error: error.message });
-  }
-});
-
 // GET active featured spotlight (returns the single active spotlight for the homepage)
 router.get('/spotlight', async (req, res) => {
   try {

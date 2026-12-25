@@ -18,7 +18,6 @@ export default function RequestQuoteModal({
   onClose,
   productId = '',
   productName,
-  productSlug = '',
   categoryName,
 }: Props) {
   const [fullName, setFullName] = useState('');
@@ -98,8 +97,6 @@ export default function RequestQuoteModal({
     setIsSubmitting(true);
 
     try {
-      const productUrl = window.location.href;
-
       // 1. Save Inquiry to MongoDB
       const res = await fetch(getBackendUrl('http://127.0.0.1:5001/api/public/inquiries'), {
         method: 'POST',
@@ -705,28 +702,3 @@ ${emDash} Medico Valley Website`;
     </div>
   );
 }
-
-const inputStyle: React.CSSProperties = {
-  background: '#f8fafc',
-  border: '1px solid #cbd5e1',
-  borderRadius: '10px',
-  color: '#0f172a',
-  padding: '10px 14px',
-  fontSize: '0.95rem',
-  fontFamily: 'inherit',
-  outline: 'none',
-  transition: 'border-color 0.2s',
-};
-
-const textareaStyle: React.CSSProperties = {
-  background: '#f8fafc',
-  border: '1px solid #cbd5e1',
-  borderRadius: '10px',
-  color: '#0f172a',
-  padding: '10px 14px',
-  fontSize: '0.95rem',
-  fontFamily: 'inherit',
-  outline: 'none',
-  transition: 'border-color 0.2s',
-  resize: 'vertical',
-};

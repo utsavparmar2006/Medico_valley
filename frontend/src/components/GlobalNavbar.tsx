@@ -169,7 +169,7 @@ export default function GlobalNavbar() {
       } else {
         try {
           sessionStorage.setItem('scroll_target_hash', `#${targetId}`);
-        } catch (_) {}
+        } catch {}
       }
     }
   };

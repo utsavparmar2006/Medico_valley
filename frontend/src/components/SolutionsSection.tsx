@@ -88,23 +88,6 @@ export default function SolutionsSection() {
     }, 2500);
   }, []);
 
-  // Manual Arrow Navigation
-  const handleScroll = (direction: 'left' | 'right') => {
-    const track = trackRef.current;
-    if (!track) return;
-    pauseAndAutoResume();
-    const cardStep = 410; // Card width (385px) + gap (25px)
-    track.scrollBy({
-      left: direction === 'right' ? cardStep : -cardStep,
-      behavior: 'smooth',
-    });
-    setTimeout(() => {
-      if (trackRef.current) {
-        scrollPosRef.current = trackRef.current.scrollLeft;
-      }
-    }, 350);
-  };
-
   // Mouse Drag Handlers for Desktop Drag-to-Scroll
   const handleMouseDown = (e: React.MouseEvent) => {
     const track = trackRef.current;

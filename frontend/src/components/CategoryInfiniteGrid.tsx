@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { getBackendUrl } from '@/utils/api';
 import CategoryCard from './CategoryCard';
 import styles from '@/app/products/products.module.css';
@@ -28,7 +27,6 @@ export default function CategoryInfiniteGrid({
   initialHasMore,
   pageSize,
 }: Props) {
-  const router = useRouter();
   const [categories, setCategories] = useState(initialCategories);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(initialHasMore);

@@ -217,7 +217,6 @@ export default function CategoryNavigation({
         {isOpen && (
           <div className={styles.mobileCategoryDropdownMenu}>
             {categories.map((item) => {
-              const isSelectedCategory = item.slug === activeSlug;
               const isExpanded = expandedCategorySlug === item.slug;
               const subs = subcategoriesMap[item.slug] || [];
 

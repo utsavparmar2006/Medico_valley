@@ -61,7 +61,7 @@ export default function YouTubePlayer({ youtubeUrl, title = 'Video Demonstration
           if (playerInstanceRef.current && playerInstanceRef.current.destroy) {
             try {
               playerInstanceRef.current.destroy();
-            } catch (_) {}
+            } catch {}
           }
 
           playerInstanceRef.current = new window.YT.Player(playerContainerRef.current, {
@@ -123,7 +123,7 @@ export default function YouTubePlayer({ youtubeUrl, title = 'Video Demonstration
       if (playerInstanceRef.current && playerInstanceRef.current.destroy) {
         try {
           playerInstanceRef.current.destroy();
-        } catch (_) {}
+        } catch {}
       }
     };
   }, [isPlaying, videoId, errorMessage]);
