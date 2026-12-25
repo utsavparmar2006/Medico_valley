@@ -37,7 +37,7 @@ const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   'task-trainers': '"Practice makes perfect" is a common idiom which can be verified using our highest range of task trainers in India. Task trainers are used for practicing specific procedures on a repeat mode, improving hand-eye coordination.'
 };
 
-const HERO_VIDEO_SRC = "/hero_video.mp4";
+const HERO_VIDEO_SRC = "/hero_video_optimized.mp4";
 
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
