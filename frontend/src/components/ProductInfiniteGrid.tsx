@@ -29,6 +29,55 @@ interface Props {
   initialTotalProducts?: number;
   subcategories?: SubcategoryItem[];
   initialSub?: string;
+  initialPage?: number;
+}
+
+interface PageLinkProps {
+  href: string;
+  target: number;
+  disabled?: boolean;
+  current?: boolean;
+  onSelect: (page: number) => void;
+  style: React.CSSProperties;
+  children: React.ReactNode;
+}
+
+// A real link so crawlers can follow pagination; normal clicks stay client-side.
+function PageLink({ href, target, disabled, current, onSelect, style, children }: PageLinkProps) {
+  const linkStyle: React.CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontFamily: 'var(--font-ui)',
+    letterSpacing: 'normal',
+    lineHeight: 'normal',
+    textDecoration: 'none',
+    transition: 'none',
+    ...style,
+  };
+
+  if (disabled) {
+    return (
+      <button type="button" disabled style={linkStyle}>
+        {children}
+      </button>
+    );
+  }
+
+  return (
+    <a
+      href={href}
+      aria-current={current ? 'page' : undefined}
+      onClick={(e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        onSelect(target);
+      }}
+      style={linkStyle}
+    >
+      {children}
+    </a>
+  );
 }
 
 const PAGE_SIZE = 12;
@@ -108,9 +157,10 @@ export default function ProductInfiniteGrid({
   initialTotalProducts = 0,
   subcategories = [],
   initialSub = 'all',
+  initialPage = 1,
 }: Props) {
   const [products, setProducts] = useState(initialProducts);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(initialPage);
   const [totalPages, setTotalPages] = useState(
     initialTotalPages > 1 ? initialTotalPages : initialHasMore ? 2 : 1
   );
@@ -124,8 +174,8 @@ export default function ProductInfiniteGrid({
   // Sync state with props when Server Components refresh/revalidate
   useEffect(() => {
     setProducts(initialProducts);
-    setPage(1);
-  }, [initialProducts]);
+    setPage(initialPage);
+  }, [initialProducts, initialPage]);
 
   useEffect(() => {
     setTotalPages(initialTotalPages > 1 ? initialTotalPages : initialHasMore ? 2 : 1);
@@ -156,6 +206,7 @@ export default function ProductInfiniteGrid({
       if (res.ok && result.success) {
         setProducts(result.data);
         setPage(targetPage);
+        window.history.replaceState(null, '', pageHref(targetPage));
         if (result.pagination?.totalPages) {
           setTotalPages(result.pagination.totalPages);
         }
@@ -169,6 +220,14 @@ export default function ProductInfiniteGrid({
     } finally {
       setLoading(false);
     }
+  };
+
+  const pageHref = (target: number) => {
+    const params = new URLSearchParams();
+    if (activeSub !== 'all') params.set('sub', activeSub);
+    if (target > 1) params.set('page', String(target));
+    const query = params.toString();
+    return `/products/${categorySlug}${query ? `?${query}` : ''}`;
   };
 
   const getPageNumbers = (): (number | '...')[] => {
@@ -284,9 +343,10 @@ export default function ProductInfiniteGrid({
                       gap: '8px',
                     }}
                   >
-                    <button
-                      type="button"
-                      onClick={() => handlePageChange(page - 1)}
+                    <PageLink
+                      href={pageHref(page - 1)}
+                      target={page - 1}
+                      onSelect={handlePageChange}
                       disabled={page <= 1 || loading}
                       style={{
                         padding: '8px 16px',
@@ -300,7 +360,7 @@ export default function ProductInfiniteGrid({
                       }}
                     >
                       ← Prev
-                    </button>
+                    </PageLink>
 
                     {getPageNumbers().map((num, idx) =>
                       num === '...' ? (
@@ -311,12 +371,13 @@ export default function ProductInfiniteGrid({
                           ...
                         </span>
                       ) : (
-                        <button
+                        <PageLink
                           key={num}
-                          type="button"
-                          onClick={() => handlePageChange(num)}
+                          href={pageHref(num)}
+                          target={num}
+                          onSelect={handlePageChange}
                           disabled={loading}
-                          aria-current={num === page ? 'page' : undefined}
+                          current={num === page}
                           style={{
                             minWidth: '40px',
                             height: '40px',
@@ -331,13 +392,14 @@ export default function ProductInfiniteGrid({
                           }}
                         >
                           {num}
-                        </button>
+                        </PageLink>
                       )
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => handlePageChange(page + 1)}
+                    <PageLink
+                      href={pageHref(page + 1)}
+                      target={page + 1}
+                      onSelect={handlePageChange}
                       disabled={page >= totalPages || loading}
                       style={{
                         padding: '8px 16px',
@@ -351,7 +413,7 @@ export default function ProductInfiniteGrid({
                       }}
                     >
                       Next →
-                    </button>
+                    </PageLink>
                   </div>
 
                   <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0 }}>

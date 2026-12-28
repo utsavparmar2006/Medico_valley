@@ -13,7 +13,6 @@ interface Props {
 
 export default function ProductRatingWidget({
   productId,
-  productSlug,
 }: Props) {
   const [avgRating, setAvgRating] = useState<number>(0);
   const [reviewsCount, setReviewsCount] = useState<number>(0);
@@ -148,27 +147,8 @@ export default function ProductRatingWidget({
     });
   };
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: productSlug ? productSlug.replace(/-/g, ' ') : 'Medical Product',
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: avgRating.toFixed(1),
-      reviewCount: Math.max(1, reviewsCount),
-      bestRating: '5',
-      worstRating: '1',
-    },
-  };
-
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', margin: '10px 0' }}>
-      {/* Google Rich Snippet SEO Schema */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-
       {/* Row 1: Rating Stars + Average Score + Count Badge */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center' }}>

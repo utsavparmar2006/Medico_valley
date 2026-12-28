@@ -1,95 +1,112 @@
-import React from 'react';
+import React, { cache } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import ProductInfiniteGrid from '@/components/ProductInfiniteGrid';
 import CategoryNavigation from '@/components/CategoryNavigation';
-import { SITE_URL } from '@/utils/api';
+import JsonLd from '@/components/JsonLd';
+import { breadcrumbSchema, imageUrls, pageMetadata, toMetaDescription } from '@/utils/seo';
 import styles from '../products.module.css';
 
 interface Props {
   params: Promise<{ categorySlug: string }>;
-  searchParams?: Promise<{ sub?: string }>;
+  searchParams?: Promise<{ sub?: string | string[]; page?: string | string[] }>;
 }
 
-export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+const PAGE_SIZE = 12;
+
+function firstParam(value?: string | string[]): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+async function readQuery(searchParams: Props['searchParams']) {
+  const query = (await searchParams) || {};
+  const sub = firstParam(query.sub) || undefined;
+  const rawPage = firstParam(query.page);
+  const page = rawPage === undefined ? 1 : /^\d+$/.test(rawPage) ? Number(rawPage) : NaN;
+  return { sub, page, rawPage };
+}
+
+function listingPath(categorySlug: string, sub?: string, page = 1): string {
+  const params = new URLSearchParams();
+  if (sub) params.set('sub', sub);
+  if (page > 1) params.set('page', String(page));
+  const query = params.toString();
+  return `/products/${categorySlug}${query ? `?${query}` : ''}`;
+}
+
+const getCategory = cache(async (categorySlug: string): Promise<CategoryItem | null> => {
+  const res = await fetch(`http://127.0.0.1:5001/api/public/categories/${encodeURIComponent(categorySlug)}`, {
+    cache: 'no-store',
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Failed to load category: ${res.status}`);
+  const data = await res.json();
+  return data.success ? data.data : null;
+});
+
+const getCategoryProducts = cache(async (categorySlug: string, subSlug: string | undefined, page: number) => {
+  const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
+  if (subSlug) params.set('sub', subSlug);
+
+  const res = await fetch(
+    `http://127.0.0.1:5001/api/public/categories/${encodeURIComponent(categorySlug)}/products?${params}`,
+    { cache: 'no-store' }
+  );
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Failed to load category products: ${res.status}`);
+  return await res.json();
+});
+
+async function loadListing({ params, searchParams }: Props) {
   const { categorySlug } = await params;
-  const { sub } = (await (searchParams || {})) || {};
+  const { sub, page, rawPage } = await readQuery(searchParams);
+  if (!Number.isInteger(page) || page < 1) notFound();
 
-  try {
-    const res = await fetch(`http://127.0.0.1:5001/api/public/categories/${categorySlug}`);
-    const data = await res.json();
+  const result = await getCategoryProducts(categorySlug, sub, page);
+  if (!result || !result.success) notFound();
 
-    if (res.ok && data.success) {
-      const category = data.data;
+  const { category, data: products, subcategories = [] } = result;
+  const totalProducts: number =
+    typeof result.pagination?.total === 'number' ? result.pagination.total : products.length;
+  const totalPages: number = result.pagination?.totalPages || 1;
+  const activeSubObj: SubcategoryItem | undefined = sub
+    ? subcategories.find((s: SubcategoryItem) => s.slug === sub)
+    : undefined;
 
-      // If a subcategory filter is requested, fetch subcategories to generate targeted SEO metadata
-      if (sub) {
-        const prodRes = await fetch(`http://127.0.0.1:5001/api/public/categories/${categorySlug}/products?page=1&limit=1&sub=${sub}`).catch(() => null);
-        const prodData = prodRes && prodRes.ok ? await prodRes.json().catch(() => null) : null;
-        const matchingSub = prodData?.subcategories?.find((s: any) => s.slug === sub);
+  return { categorySlug, sub, page, rawPage, result, category, products, subcategories, totalProducts, totalPages, activeSubObj };
+}
 
-        const subName = matchingSub?.name || sub.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-        const subDesc = matchingSub?.description || `Explore ${subName} in our ${category.name} range. Precision medical models and simulators for clinical training.`;
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const listing = await loadListing(props);
+  const { category, page, totalProducts, activeSubObj } = listing;
+  const categoryDetails = await getCategory(category.slug);
+  const pageSuffix = page > 1 ? ` - Page ${page}` : '';
 
-        const title = `${subName} - ${category.name} | Medico Valley`;
-        const canonicalUrl = `${SITE_URL}/products/${categorySlug}?sub=${sub}`;
-
-        return {
-          title,
-          description: subDesc,
-          keywords: [
-            subName.toLowerCase(),
-            category.name.toLowerCase(),
-            'medical models India',
-            'clinical training simulators',
-            'medical education equipment',
-          ],
-          alternates: {
-            canonical: canonicalUrl,
-          },
-          openGraph: {
-            title,
-            description: subDesc,
-            url: canonicalUrl,
-            type: 'website',
-          },
-        };
-      }
-
-      const title = `${category.name} | Medico Valley`;
-      const canonicalUrl = `${SITE_URL}/products/${categorySlug}`;
-
-      return {
-        title,
-        description: category.description,
-        keywords: [
-          category.name.toLowerCase(),
-          'medical education',
-          'clinical training models',
-          'medical simulation India',
-        ],
-        alternates: {
-          canonical: canonicalUrl,
-        },
-        openGraph: {
-          title,
-          description: category.description,
-          url: canonicalUrl,
-          type: 'website',
-        },
-      };
-    }
-  } catch (err) {
-    console.error('Error generating metadata:', err);
+  if (activeSubObj) {
+    return pageMetadata({
+      title: `${activeSubObj.name} - ${category.name}${pageSuffix} | Medico Valley`,
+      description: toMetaDescription(
+        activeSubObj.description,
+        `Explore ${activeSubObj.name} in our ${category.name} range. Precision medical models and simulators for clinical training.`
+      ),
+      path: listingPath(category.slug, activeSubObj.slug, page),
+      image: imageUrls([activeSubObj.imageUrl, categoryDetails?.imageUrl])[0],
+      imageAlt: activeSubObj.name,
+      noindex: totalProducts === 0,
+    });
   }
 
-  return {
-    title: 'Category Portfolio | Medico Valley',
-  };
+  return pageMetadata({
+    title: `${category.name}${pageSuffix} | Medico Valley`,
+    description: toMetaDescription(category.description, `Explore ${category.name} from Medico Valley.`),
+    path: listingPath(category.slug, undefined, listing.sub ? 1 : page),
+    image: imageUrls([categoryDetails?.imageUrl])[0],
+    imageAlt: category.name,
+    noindex: totalProducts === 0,
+  });
 }
-
 interface ProductItem {
   _id: string;
   name: string;
@@ -118,27 +135,6 @@ interface SubcategoryItem {
   productCount?: number;
 }
 
-async function getCategoryProducts(categorySlug: string, subSlug?: string) {
-  try {
-    const url = subSlug
-      ? `http://127.0.0.1:5001/api/public/categories/${categorySlug}/products?page=1&limit=12&sub=${subSlug}`
-      : `http://127.0.0.1:5001/api/public/categories/${categorySlug}/products?page=1&limit=12`;
-
-    const res = await fetch(url, {
-      cache: 'no-store',
-    });
-
-    if (!res.ok) {
-      return null;
-    }
-
-    return await res.json();
-  } catch (error) {
-    console.error('Error fetching category products:', error);
-    return null;
-  }
-}
-
 async function getCategories() {
   try {
     const res = await fetch('http://127.0.0.1:5001/api/public/categories', {
@@ -157,32 +153,14 @@ async function getCategories() {
   }
 }
 
-export default async function CategoryProductsPage({ params, searchParams }: Props) {
-  const { categorySlug } = await params;
-  const { sub } = (await (searchParams || {})) || {};
+export default async function CategoryProductsPage(props: Props) {
+  const [listing, categories] = await Promise.all([loadListing(props), getCategories()]);
+  const { categorySlug, sub, page, rawPage, result, category, products, subcategories, totalProducts, totalPages, activeSubObj } = listing;
 
-  const [result, categories] = await Promise.all([
-    getCategoryProducts(categorySlug, sub),
-    getCategories(),
-  ]);
-
-  if (!result || !result.success) {
-    return (
-      <div className={styles.container}>
-        <div className={styles.emptyState}>
-          <h1>Category Not Found</h1>
-          <p>We could not find the category matching the path: <strong>{categorySlug}</strong>.</p>
-          <Link href="/products" className="btn btn-secondary" style={{ marginTop: '24px' }}>
-            Back to Directory
-          </Link>
-        </div>
-      </div>
-    );
+  // Keep a single canonical URL for each listing.
+  if (categorySlug !== category.slug || (sub && !activeSubObj) || (rawPage !== undefined && (page === 1 || rawPage !== String(page)))) {
+    permanentRedirect(listingPath(category.slug, activeSubObj?.slug, sub && !activeSubObj ? 1 : page));
   }
-
-  const { category, data: products, subcategories = [] } = result;
-  const totalProducts =
-    typeof result.pagination?.total === 'number' ? result.pagination.total : products.length;
 
   // If a category (with no subcategories) or a selected subcategory has only 1 product,
   // redirect directly to that product's detail page.
@@ -195,12 +173,10 @@ export default async function CategoryProductsPage({ params, searchParams }: Pro
     redirect(`/products/${categorySlug}/${products[0].slug}`);
   }
 
-  const activeCategory = categories.find((item: CategoryItem) => item.slug === category.slug);
+  const showsProducts = Boolean(activeSubObj) || subcategories.length === 0;
+  if (page > 1 && (!showsProducts || page > totalPages)) notFound();
 
-  // Active subcategory resolution
-  const activeSubObj: SubcategoryItem | undefined = sub
-    ? subcategories.find((s: SubcategoryItem) => s.slug === sub)
-    : undefined;
+  const activeCategory = categories.find((item: CategoryItem) => item.slug === category.slug);
 
   const displayTitle = activeSubObj ? activeSubObj.name : category.name;
   const displaySubtitle = activeSubObj?.description || category.description;
@@ -216,48 +192,17 @@ export default async function CategoryProductsPage({ params, searchParams }: Pro
     '';
 
   // Google SEO BreadcrumbList JSON-LD Schema
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      {
-        '@type': 'ListItem',
-        position: 1,
-        name: 'Home',
-        item: SITE_URL,
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        name: 'Products',
-        item: `${SITE_URL}/products`,
-      },
-      {
-        '@type': 'ListItem',
-        position: 3,
-        name: category.name,
-        item: `${SITE_URL}/products/${categorySlug}`,
-      },
-      ...(activeSubObj
-        ? [
-            {
-              '@type': 'ListItem',
-              position: 4,
-              name: activeSubObj.name,
-              item: `${SITE_URL}/products/${categorySlug}?sub=${activeSubObj.slug}`,
-            },
-          ]
-        : []),
-    ],
-  };
+  const breadcrumbs = breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Products', path: '/products' },
+    { name: category.name, path: `/products/${categorySlug}` },
+    ...(activeSubObj ? [{ name: activeSubObj.name, path: listingPath(categorySlug, activeSubObj.slug) }] : []),
+  ]);
 
   return (
     <div className={`${styles.categoryPage} animate-fade-in`}>
       {/* Google SEO Structured Data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
+      <JsonLd data={breadcrumbs} />
 
       <CategoryNavigation
         categories={categories}
@@ -367,6 +312,7 @@ export default async function CategoryProductsPage({ params, searchParams }: Pro
             initialTotalProducts={result.pagination?.total || products.length}
             subcategories={subcategories}
             initialSub={sub || 'all'}
+            initialPage={page}
           />
         ) : (
           <div className={styles.emptyState}>

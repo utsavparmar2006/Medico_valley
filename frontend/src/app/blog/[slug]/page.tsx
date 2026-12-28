@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { cache } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Metadata } from 'next';
+import { notFound, permanentRedirect } from 'next/navigation';
 import PremiumFooter from '@/components/PremiumFooter';
+import JsonLd from '@/components/JsonLd';
+import { absoluteUrl, breadcrumbSchema, imageUrls, ORGANIZATION_ID, pageMetadata, SITE_NAME, toMetaDescription } from '@/utils/seo';
 import styles from '../blog-detail.module.css';
 import { Article } from '../data';
 
@@ -10,70 +13,62 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-async function getArticle(slug: string): Promise<Article | null> {
-  try {
-    const res = await fetch(`http://localhost:5001/api/public/blogs/${slug}`, { cache: 'no-store' });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return (data.data as Article) || null;
-  } catch (err) {
-    console.error('Error fetching blog details:', err);
-    return null;
-  }
-}
+const getArticle = cache(async (slug: string): Promise<Article | null> => {
+  const res = await fetch(`http://127.0.0.1:5001/api/public/blogs/${encodeURIComponent(slug)}`, { cache: 'no-store' });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Failed to load blog: ${res.status}`);
+  const data = await res.json();
+  return (data.data as Article) || null;
+});
 
 // Generate dynamic SEO metadata for each blog page using the slug
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticle(slug);
+  if (!article) notFound();
 
-  if (article) {
-    return {
-      title: `${article.title} | Medico Valley Blog`,
-      description: article.excerpt,
-      openGraph: {
-        title: article.title,
-        description: article.excerpt,
-        images: [
-          {
-            url: article.imageUrl,
-            width: 1200,
-            height: 630,
-            alt: article.title,
-          },
-        ],
-      },
-    };
-  }
-
-  return {
-    title: 'Article Not Found | Medico Valley Blog',
-  };
+  return pageMetadata({
+    title: `${article.title} | Medico Valley Blog`,
+    description: toMetaDescription(article.excerpt),
+    path: `/blog/${article.slug}`,
+    image: imageUrls([article.imageUrl])[0],
+    imageAlt: article.title,
+    type: 'article',
+    publishedTime: article.createdAt,
+    modifiedTime: article.updatedAt || article.createdAt,
+  });
 }
 
 export default async function BlogDetailPage({ params }: Props) {
   const { slug } = await params;
   const article = await getArticle(slug);
+  if (!article) notFound();
+  if (slug !== article.slug) permanentRedirect(`/blog/${article.slug}`);
 
-  if (!article) {
-    return (
-      <div className={styles.blogDetailPage}>
-        <div className={styles.emptyState}>
-          <h1>Article Not Found</h1>
-          <p>We could not find the article matching the URL path: <strong>{slug}</strong>.</p>
-          <Link href="/blog" className={styles.breadcrumbLink} style={{ margin: '0 auto' }}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ transform: 'rotate(180deg)' }}>
-              <path d="M5 12h14M12 5l7 7-7 7" />
-            </svg>
-            <span>Back to Blog</span>
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  const articlePath = `/blog/${article.slug}`;
+  const publisher = { '@type': 'Organization', '@id': ORGANIZATION_ID, name: SITE_NAME, url: absoluteUrl('/') };
+  const articleSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: article.title,
+    description: article.excerpt,
+    image: imageUrls([article.imageUrl]),
+    datePublished: article.createdAt,
+    dateModified: article.updatedAt || article.createdAt,
+    mainEntityOfPage: absoluteUrl(articlePath),
+    author: publisher,
+    publisher,
+  };
+  const breadcrumbs = breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog' },
+    { name: article.title, path: articlePath },
+  ]);
 
   return (
     <div className={`${styles.blogDetailPage} animate-fade-in`}>
+      <JsonLd data={articleSchema} />
+      <JsonLd data={breadcrumbs} />
       <div className={styles.blogDetailShell}>
         
         {/* Back navigation */}

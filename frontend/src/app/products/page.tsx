@@ -2,7 +2,15 @@ import React from 'react';
 import CategoryInfiniteGrid from '@/components/CategoryInfiniteGrid';
 import CategoryNavigation from '@/components/CategoryNavigation';
 import { getBackendUrl } from '@/utils/api';
+import { pageMetadata } from '@/utils/seo';
 import styles from './products.module.css';
+
+export const metadata = pageMetadata({
+  title: 'Medical Simulation Products | Medico Valley',
+  description:
+    'Browse Medico Valley’s catalogue of medical simulators, task trainers, anatomy models, ultrasound simulation and other clinical training solutions.',
+  path: '/products',
+});
 
 interface Category {
   _id: string;

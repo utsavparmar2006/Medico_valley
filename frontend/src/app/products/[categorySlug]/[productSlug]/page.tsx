@@ -1,100 +1,46 @@
-import React from 'react';
+import React, { cache } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Metadata } from 'next';
+import { notFound, permanentRedirect } from 'next/navigation';
 import ProductMediaGallery from '@/components/ProductMediaGallery';
 import ProductDetailsTabs from '@/components/ProductDetailsTabs';
 import ProductActionButtons from '@/components/ProductActionButtons';
 import ProductRatingWidget from '@/components/ProductRatingWidget';
 import YouTubePlayer from '@/components/YouTubePlayer';
+import JsonLd from '@/components/JsonLd';
 import { getYouTubeEmbedUrl } from '@/utils/youtube';
-import { SITE_URL } from '@/utils/api';
+import { absoluteUrl, breadcrumbSchema, imageUrls, pageMetadata, toMetaDescription } from '@/utils/seo';
 import styles from '../../products.module.css';
 
 interface Props {
   params: Promise<{ categorySlug: string; productSlug: string }>;
 }
 
-// 1. Dynamic SEO Metadata Generator
+// 1. Fetch specific product detail
+const getProductDetail = cache(async (productSlug: string) => {
+  const res = await fetch(`http://127.0.0.1:5001/api/public/products/${encodeURIComponent(productSlug)}`, {
+    cache: 'no-store',
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Failed to load product: ${res.status}`);
+  const result = await res.json();
+  return result.success ? result.data : null;
+});
+
+// 2. Dynamic SEO Metadata Generator
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { productSlug, categorySlug } = await params;
+  const product = await getProductDetail(productSlug);
+  if (!product) notFound();
 
-  try {
-    const res = await fetch(`http://127.0.0.1:5001/api/public/products/${productSlug}`);
-    const data = await res.json();
-
-    if (res.ok && data.success) {
-      const product = data.data;
-      const title = `${product.name} | Medico Valley`;
-      const description = product.description.substring(0, 160);
-      const keywords = [
-        product.name.toLowerCase(),
-        product.category?.name?.toLowerCase() || '',
-        'medical model specifications',
-      ];
-
-      // Absolute URL configuration for dynamic meta sharing previews
-      const mainImage = product.mediaUrls?.[0] || '';
-      const absoluteImageUrl = mainImage.startsWith('http')
-        ? mainImage
-        : `${SITE_URL}${mainImage}`;
-      
-      const absoluteProductUrl = `${SITE_URL}/products/${categorySlug}/${productSlug}`;
-
-      return {
-        title,
-        description,
-        keywords,
-        alternates: {
-          canonical: absoluteProductUrl,
-        },
-        openGraph: {
-          title,
-          description,
-          url: absoluteProductUrl,
-          type: 'website',
-          images: [
-            {
-              url: absoluteImageUrl,
-              width: 1200,
-              height: 630,
-              alt: product.name,
-            },
-          ],
-        },
-        twitter: {
-          card: 'summary_large_image',
-          title,
-          description,
-          images: [absoluteImageUrl],
-        },
-      };
-    }
-  } catch (err) {
-    console.error('Error generating product metadata:', err);
-  }
-
-  return {
-    title: 'Product Details | Medico Valley',
-  };
-}
-
-// 2. Fetch specific product detail
-async function getProductDetail(productSlug: string) {
-  try {
-    const res = await fetch(`http://127.0.0.1:5001/api/public/products/${productSlug}`, {
-      cache: 'no-store',
-    });
-
-    if (!res.ok) {
-      return null;
-    }
-
-    return await res.json();
-  } catch (error) {
-    console.error('Error fetching product detail:', error);
-    return null;
-  }
+  return pageMetadata({
+    title: `${product.name} | Medico Valley`,
+    description: toMetaDescription(product.description, `${product.name} from Medico Valley.`),
+    path: `/products/${product.category?.slug || categorySlug}/${product.slug}`,
+    image: imageUrls(product.mediaUrls || [])[0],
+    imageAlt: product.name,
+  });
 }
 
 interface RelatedProduct {
@@ -151,23 +97,45 @@ async function getRelatedProducts(categorySlug: string, productSlug: string, sub
 
 export default async function ProductDetailPage({ params }: Props) {
   const { categorySlug, productSlug } = await params;
-  const result = await getProductDetail(productSlug);
+  const product = await getProductDetail(productSlug);
+  if (!product) notFound();
 
-  if (!result || !result.success) {
-    return (
-      <div className={styles.container}>
-        <div className={styles.emptyState}>
-          <h1>Product Not Found</h1>
-          <p>We could not find the product matching the path: <strong>{productSlug}</strong>.</p>
-          <Link href={`/products/${categorySlug}`} className="btn btn-secondary" style={{ marginTop: '24px' }}>
-            Back to Category
-          </Link>
-        </div>
-      </div>
-    );
+  const canonicalCategory = product.category?.slug || categorySlug;
+  if (categorySlug !== canonicalCategory || productSlug !== product.slug) {
+    permanentRedirect(`/products/${canonicalCategory}/${product.slug}`);
   }
 
-  const product = result.data;
+  const productPath = `/products/${canonicalCategory}/${product.slug}`;
+  const breadcrumbs = breadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Products', path: '/products' },
+    ...(product.category ? [{ name: product.category.name, path: `/products/${canonicalCategory}` }] : []),
+    ...(product.subcategory?.slug
+      ? [{ name: product.subcategory.name, path: `/products/${canonicalCategory}?sub=${product.subcategory.slug}` }]
+      : []),
+    { name: product.name, path: productPath },
+  ]);
+
+  // Only visitor-submitted ratings are eligible for Product rich results.
+  const productSchema =
+    product.showRating !== false && product.ratingMode === 'auto' && product.ratingCount > 0
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          description: toMetaDescription(product.description, product.name),
+          image: imageUrls(product.mediaUrls || []),
+          url: absoluteUrl(productPath),
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: product.ratingAverage,
+            ratingCount: product.ratingCount,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : null;
+
   const relatedProducts = await getRelatedProducts(categorySlug, productSlug, product.subcategory?.slug);
   const ytEmbedUrl = getYouTubeEmbedUrl(product.youtubeUrl);
 
@@ -182,6 +150,8 @@ export default async function ProductDetailPage({ params }: Props) {
 
   return (
     <div className={`${styles.productDetailPage} animate-fade-in`}>
+      <JsonLd data={breadcrumbs} />
+      {productSchema && <JsonLd data={productSchema} />}
       <div className={styles.productDetailShell}>
         <Link
           href={

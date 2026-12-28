@@ -2,8 +2,6 @@
 *.pem
 
 # Env files
-.env
-.env.local
 .env*.local
 
 # Node modules
@@ -20,3 +18,4 @@ screen_recording.mp4
 *.docx
 *.pdf
 /hero_video.mp4
+config.bat

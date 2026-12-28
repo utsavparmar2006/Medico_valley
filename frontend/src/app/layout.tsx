@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { JetBrains_Mono } from 'next/font/google';
 import GlobalNavbar from "@/components/GlobalNavbar";
 import ScrollToTop from "@/components/ScrollToTop";
+import { SITE_URL } from "@/utils/api";
+import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from "@/utils/seo";
 import "./globals.css";
 
 const jetbrainsMono = JetBrains_Mono({
@@ -13,9 +15,28 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
-  title: "Medico Valley - Web Portal",
-  description: "Medico Valley application dashboard and client portal.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: 'en_IN',
+    images: [{ url: DEFAULT_OG_IMAGE, width: 1200, height: 630, alt: SITE_NAME }],
+  },
+  twitter: { card: 'summary_large_image', images: [DEFAULT_OG_IMAGE] },
 };
 
 export default function RootLayout({

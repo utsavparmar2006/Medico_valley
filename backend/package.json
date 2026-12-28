@@ -4,9 +4,9 @@
   "description": "Express + MongoDB Backend for Medico Valley",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/index.js",
-    "dev": "nodemon",
+    "build": "node init && tsc",
+    "start": "node init && node dist/index.js",
+    "dev": "node init && nodemon",
     "migrate-s3": "ts-node src/scripts/migrate-to-s3.ts",
     "optimize-images": "ts-node src/scripts/optimize-s3-images.ts"
   },

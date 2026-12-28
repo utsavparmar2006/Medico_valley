@@ -7,6 +7,7 @@ export interface Article {
   subject: string;
   date?: string;
   createdAt?: string;
+  updatedAt?: string;
   readTime: string;
   excerpt: string;
   imageUrl: string;

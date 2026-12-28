@@ -1,6 +1,14 @@
 import PremiumFooter from '@/components/PremiumFooter';
 import styles from './blog.module.css';
 import BlogInfiniteGrid from '@/components/BlogInfiniteGrid';
+import { pageMetadata } from '@/utils/seo';
+
+export const metadata = pageMetadata({
+  title: 'Simulation Resources & Insights | Medico Valley Blog',
+  description:
+    'Read guides and insights on medical simulation, anatomy models and clinical training from the Medico Valley team.',
+  path: '/blog',
+});
 
 async function getArticles() {
   try {
