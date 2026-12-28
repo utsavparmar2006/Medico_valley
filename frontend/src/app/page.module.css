@@ -2748,21 +2748,12 @@
   transform: scale(1);
 }
 
-.cardQuoteMark {
-  font-size: 3rem;
-  color: #e0f2fe; /* Light cyan highlight on teal background */
-  opacity: 0.5;
-  line-height: 1;
-  font-family: serif;
-  margin-bottom: -10px;
-}
-
 .cardTestimonial {
   font-family: var(--font-sans), sans-serif;
   font-size: 0.88rem;
   line-height: 1.55;
   color: #ffffff; /* Crisp white for optimal contrast */
-  font-style: italic;
+  font-style: normal;
   margin-bottom: 12px;
   font-weight: 300;
 }

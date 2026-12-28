@@ -80,9 +80,8 @@ export default function InstitutionTrustSection() {
                     />
                   </div>
 
-                  {/* Back/Hover: Testimonial details inside the card */}
+                  {/* Back/Hover: Overview of what was provided to the client */}
                   <div className={styles.logoBackOverlay}>
-                    <div className={styles.cardQuoteMark}>“</div>
                     <p className={styles.cardTestimonial}>
                       {client.testimonial}
                     </p>
