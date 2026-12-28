@@ -1,3 +1,5 @@
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '');
+
 /**
  * Resolves the backend URL dynamically.
  * If the application is accessed over a local network (e.g. http://172.20.10.4:3000),

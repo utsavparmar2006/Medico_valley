@@ -158,7 +158,7 @@ export default function RequestQuoteModal({
 
         const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL && !process.env.NEXT_PUBLIC_SITE_URL.includes('localhost'))
           ? process.env.NEXT_PUBLIC_SITE_URL
-          : 'https://medicovalley.com';
+          : 'https://medicovalley.in';
         const absoluteProductUrl = `${siteUrl.replace(/\/$/, '')}${window.location.pathname}`;
 
         const emojiMail = '📩';

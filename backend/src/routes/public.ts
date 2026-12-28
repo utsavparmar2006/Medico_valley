@@ -651,8 +651,8 @@ router.post('/inquiries', async (req, res) => {
     const productImage = product && product.mediaUrls && product.mediaUrls.length > 0 ? product.mediaUrls[0] : '';
 
     const isDev = process.env.NODE_ENV === 'development';
-    const siteUrl = process.env.FRONTEND_URL || (isDev ? 'http://localhost:3000' : 'https://medicovalley.com');
-    const backendUrl = process.env.BACKEND_URL || (isDev ? 'http://localhost:5000' : 'https://medicovalley.com');
+    const siteUrl = process.env.FRONTEND_URL || (isDev ? 'http://localhost:3000' : 'https://medicovalley.in');
+    const backendUrl = process.env.BACKEND_URL || (isDev ? 'http://localhost:5000' : 'https://medicovalley.in');
 
     const absoluteProductUrl = productSlug && categorySlug ? `${siteUrl}/products/${categorySlug}/${productSlug}` : '';
 
@@ -732,7 +732,7 @@ Best Regards,
 
 Sales Team
 Medico Valley
-www.medicovalley.com`;
+www.medicovalley.in`;
 
     const encodedMailtoBody = encodeURIComponent(mailtoBody);
     const mailtoUrl = email 
@@ -961,8 +961,8 @@ This is an automated notification from the Medico Valley portal.`;
           Medico Valley
         </p>
         <p style="margin: 0 0 16px; font-size: 11px; color: #64748B;">
-          Website: <a href="https://medicovalley.com" target="_blank">https://medicovalley.com</a> &nbsp;|&nbsp; 
-          Email: <a href="mailto:sales@medicovalley.com">sales@medicovalley.com</a> &nbsp;|&nbsp; 
+          Website: <a href="https://medicovalley.in" target="_blank">https://medicovalley.in</a> &nbsp;|&nbsp; 
+          Email: <a href="mailto:info@medicovalley.in">info@medicovalley.in</a> &nbsp;|&nbsp; 
           Phone: <a href="tel:+919876543210">+91 98765 43210</a>
         </p>
         <p style="margin: 0; font-size: 11px; color: #94A3B8;">
@@ -1409,8 +1409,8 @@ This inquiry was submitted through the MedicoValley website. Reply directly to t
           Medico Valley
         </p>
         <p style="margin: 0 0 16px; font-size: 11px; color: #64748B;">
-          Website: <a href="https://medicovalley.com" target="_blank">https://medicovalley.com</a> &nbsp;|&nbsp; 
-          Email: <a href="mailto:sales@medicovalley.com">sales@medicovalley.com</a> &nbsp;|&nbsp; 
+          Website: <a href="https://medicovalley.in" target="_blank">https://medicovalley.in</a> &nbsp;|&nbsp; 
+          Email: <a href="mailto:info@medicovalley.in">info@medicovalley.in</a> &nbsp;|&nbsp; 
           Phone: <a href="tel:+919876543210">+91 98765 43210</a>
         </p>
         <p style="margin: 0; font-size: 11px; color: #94A3B8;">

@@ -8,6 +8,7 @@ import ProductActionButtons from '@/components/ProductActionButtons';
 import ProductRatingWidget from '@/components/ProductRatingWidget';
 import YouTubePlayer from '@/components/YouTubePlayer';
 import { getYouTubeEmbedUrl } from '@/utils/youtube';
+import { SITE_URL } from '@/utils/api';
 import styles from '../../products.module.css';
 
 interface Props {
@@ -36,9 +37,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       const mainImage = product.mediaUrls?.[0] || '';
       const absoluteImageUrl = mainImage.startsWith('http')
         ? mainImage
-        : `http://localhost:3000${mainImage}`;
+        : `${SITE_URL}${mainImage}`;
       
-      const absoluteProductUrl = `http://localhost:3000/products/${categorySlug}/${productSlug}`;
+      const absoluteProductUrl = `${SITE_URL}/products/${categorySlug}/${productSlug}`;
 
       return {
         title,

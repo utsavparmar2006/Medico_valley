@@ -5,6 +5,7 @@ import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import ProductInfiniteGrid from '@/components/ProductInfiniteGrid';
 import CategoryNavigation from '@/components/CategoryNavigation';
+import { SITE_URL } from '@/utils/api';
 import styles from '../products.module.css';
 
 interface Props {
@@ -33,7 +34,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
         const subDesc = matchingSub?.description || `Explore ${subName} in our ${category.name} range. Precision medical models and simulators for clinical training.`;
 
         const title = `${subName} - ${category.name} | Medico Valley`;
-        const canonicalUrl = `http://localhost:3000/products/${categorySlug}?sub=${sub}`;
+        const canonicalUrl = `${SITE_URL}/products/${categorySlug}?sub=${sub}`;
 
         return {
           title,
@@ -58,7 +59,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       }
 
       const title = `${category.name} | Medico Valley`;
-      const canonicalUrl = `http://localhost:3000/products/${categorySlug}`;
+      const canonicalUrl = `${SITE_URL}/products/${categorySlug}`;
 
       return {
         title,
@@ -223,19 +224,19 @@ export default async function CategoryProductsPage({ params, searchParams }: Pro
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'http://localhost:3000',
+        item: SITE_URL,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Products',
-        item: 'http://localhost:3000/products',
+        item: `${SITE_URL}/products`,
       },
       {
         '@type': 'ListItem',
         position: 3,
         name: category.name,
-        item: `http://localhost:3000/products/${categorySlug}`,
+        item: `${SITE_URL}/products/${categorySlug}`,
       },
       ...(activeSubObj
         ? [
@@ -243,7 +244,7 @@ export default async function CategoryProductsPage({ params, searchParams }: Pro
               '@type': 'ListItem',
               position: 4,
               name: activeSubObj.name,
-              item: `http://localhost:3000/products/${categorySlug}?sub=${activeSubObj.slug}`,
+              item: `${SITE_URL}/products/${categorySlug}?sub=${activeSubObj.slug}`,
             },
           ]
         : []),
