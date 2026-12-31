@@ -1001,7 +1001,7 @@ Call Customer: tel:${phone}
 View Product: ${absoluteProductUrl}
 Open Admin Dashboard: ${siteUrl}/admin/dashboard?tab=inquiries
 
-This inquiry was submitted through the MedicoValley website. Reply directly to this email to contact the customer.`;
+This inquiry was submitted through the MedicoValley website. Use Reply to Customer to contact the customer.`;
 
       // 4. Construct Premium B2B HTML Email Body
       emailHtml = `<!DOCTYPE html>
@@ -1430,12 +1430,8 @@ This inquiry was submitted through the MedicoValley website. Reply directly to t
       ? `[Contact Us] New General Inquiry from ${customerName}`
       : `[Quote Request] Quote request for ${productName} from ${customerName}`;
 
-    // Validate customer email for Reply-To header
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    let replyTo: string | undefined = undefined;
-    if (email && typeof email === 'string' && emailRegex.test(email.trim())) {
-      replyTo = `"${customerName}" <${email.trim()}>`;
-    }
+    // Replies to inquiry notifications should go to the company inbox
+    const replyTo = `"Medico Valley" <${emailTo}>`;
 
     sendEmail({
       to: emailTo,

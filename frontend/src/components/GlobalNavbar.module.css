@@ -108,7 +108,7 @@
   color: var(--primary);
 }
 
-/* Stacked Nav Link for "Planning & Designing" */
+/* Stacked Nav Link for "Planning & Design" */
 .stackedNavLink {
   display: inline-flex;
   flex-direction: column;

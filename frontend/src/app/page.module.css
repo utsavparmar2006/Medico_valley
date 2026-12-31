@@ -166,13 +166,13 @@
 
 .heroGlassPanel {
   position: absolute;
-  bottom: -210px; /* Positioned lower down so video is completely visible */
+  bottom: -210px; /* Same as before, so the video stays fully visible */
   left: 0;
   right: 0;
   margin: 0 auto; /* Centered horizontally */
   z-index: 10;
   width: 90%;
-  max-width: 820px; /* Wider card to fit centered content cleanly */
+  max-width: 920px;
   background: #ffffff; /* Same background color as navbar */
   border: 1px solid #e2e8f0;
   padding: 36px 48px;
@@ -222,7 +222,7 @@
 
   .heroGlassPanel {
     position: relative;
-    bottom: auto !important; /* Clear negative bottom offset on mobile layouts */
+    bottom: auto !important;
     width: 100%;
     max-width: 100%;
     padding: 32px 24px;
@@ -298,7 +298,7 @@
 
 .heroTitle {
   font-family: var(--font-display);
-  font-size: 2.3rem;
+  font-size: 2rem;
   font-weight: 800;
   line-height: 1.2;
   color: #0f172a;
@@ -3087,5 +3087,16 @@
     padding: 28px 20px;
   }
 }
+
+.homeAfterHero {
+  margin-top: 210px; /* Space for the hero card that hangs below the video */
+}
+
+@media (max-width: 768px) {
+  .homeAfterHero {
+    margin-top: 0;
+  }
+}
+
 
 

@@ -17,7 +17,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'Products', href: '/products' },
-  { label: 'Planning & Designing', href: '/simulation-centre', isStacked: true },
+  { label: 'Planning & Design', href: '/simulation-centre', isStacked: true },
   { label: 'Our Clients', href: '/#clients' },
   { label: 'Blog', href: '/blog' },
   { label: 'Contact Us', href: '/contact-us' },
@@ -220,7 +220,7 @@ export default function GlobalNavbar() {
                     <span className={styles.stackedNavLink}>
                       <span>Planning</span>
                       <span className={styles.navAmpersand}>&amp;</span>
-                      <span>Designing</span>
+                      <span>Design</span>
                     </span>
                   ) : (
                     item.label
@@ -280,7 +280,7 @@ export default function GlobalNavbar() {
                   <span className={styles.mobileStackedLabel}>
                     <span>Planning</span>
                     <span className={styles.mobileAmpersand}>&amp;</span>
-                    <span>Designing</span>
+                    <span>Design</span>
                   </span>
                 ) : (
                   item.label

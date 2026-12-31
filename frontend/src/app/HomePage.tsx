@@ -1,8 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useLayoutEffect, useState } from "react";
-import { getBackendUrl } from "@/utils/api";
-import Image from "next/image";
+import { useRef, useEffect, useLayoutEffect } from "react";
 import Link from "next/link";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import gsap from "gsap";
@@ -11,7 +9,6 @@ import { useGSAP } from "@gsap/react";
 import styles from "./page.module.css";
 import Lenis from "lenis";
 
-// Register GSAP plugins
 gsap.registerPlugin(ScrollTrigger);
 
 import ProcessFlowSection from "@/components/ProcessFlowSection";
@@ -22,43 +19,14 @@ import ValuePropSection from "@/components/ValuePropSection";
 import InstitutionTrustSection from "@/components/InstitutionTrustSection";
 import PremiumFooter from "@/components/PremiumFooter";
 
-interface Category {
-  _id: string;
-  name: string;
-  slug: string;
-  description: string;
-  imageUrl: string;
-  displayOrder?: number;
-}
-
-const CATEGORY_DESCRIPTIONS: Record<string, string> = {
-  'anatomy-models': 'Learning anatomy is the first crucial step towards understanding medicine. This portal offers the highest range of Anatomy Models in India - helping students, professors, and patients in visualizing 3D anatomy!',
-  'medical-simulators': 'Our highest range of Medical Simulators in India, offers a risk free environment, brings further advancement to clinical skills, and promotes quantifiable training.',
-  'task-trainers': '"Practice makes perfect" is a common idiom which can be verified using our highest range of task trainers in India. Task trainers are used for practicing specific procedures on a repeat mode, improving hand-eye coordination.'
-};
-
 const HERO_VIDEO_SRC = "/hero_video_optimized.mp4";
 
 export default function Home() {
   const containerRef = useRef<HTMLDivElement>(null);
-
-  // Hero media ref
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const mediaWrapperRef = useRef<HTMLDivElement>(null);
-
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [categoriesLoading, setCategoriesLoading] = useState(true);
-  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
-
-  // Redesigned Catalog States & Refs
-  const [hoveredCategory] = useState<string | null>(null);
-
-  const catalogSectionRef = useRef<HTMLDivElement>(null);
-
-  // Scoped Refs for elements animated with GSAP
   const heroSectionRef = useRef<HTMLDivElement>(null);
   const heroGlassPanelRef = useRef<HTMLDivElement>(null);
-  const heroTaglineRef = useRef<HTMLSpanElement>(null);
   const heroSubtitleRef = useRef<HTMLParagraphElement>(null);
   const heroCtaWrapperRef = useRef<HTMLDivElement>(null);
 
@@ -103,11 +71,10 @@ export default function Home() {
     };
   }, []);
 
-  // Initialize Lenis smooth scrolling globally
   useEffect(() => {
     const lenis = new Lenis({
       duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // easeOutExpo
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
@@ -116,8 +83,6 @@ export default function Home() {
     });
 
     (window as any).__lenis = lenis;
-
-    // Update ScrollTrigger on scroll
     lenis.on("scroll", ScrollTrigger.update);
 
     const targetHash = window.location.hash || sessionStorage.getItem("scroll_target_hash");
@@ -129,7 +94,6 @@ export default function Home() {
       lenis.scrollTo(0, { immediate: true });
     }
 
-    // Sync GSAP ticker with Lenis
     const updateTicker = (time: number) => {
       lenis.raf(time * 1000);
     };
@@ -144,7 +108,6 @@ export default function Home() {
     };
   }, []);
 
-  // Handle native hashchange events
   useEffect(() => {
     const handleHashChange = () => {
       scrollToTargetHash(true);
@@ -153,129 +116,39 @@ export default function Home() {
     return () => window.removeEventListener("hashchange", handleHashChange);
   }, []);
 
-  // Refresh ScrollTrigger layout once categories load and re-align to hash
   useEffect(() => {
-    if (!categoriesLoading) {
-      const refresh = () => {
-        ScrollTrigger.sort();
-        ScrollTrigger.refresh();
-        const targetHash = window.location.hash || sessionStorage.getItem("scroll_target_hash");
-        if (targetHash) {
-          scrollToTargetHash(true);
-          sessionStorage.removeItem("scroll_target_hash");
-        }
-      };
-      const firstTimer = setTimeout(refresh, 100);
-      const secondTimer = setTimeout(refresh, 600);
-      window.addEventListener("load", refresh);
-
-      return () => {
-        clearTimeout(firstTimer);
-        clearTimeout(secondTimer);
-        window.removeEventListener("load", refresh);
-      };
-    }
-  }, [categoriesLoading]);
-
-  // Organic subtle float loops for floating category images
-  useGSAP(
-    () => {
-      if (categoriesLoading || !catalogSectionRef.current) return;
-      const innerImages = catalogSectionRef.current.querySelectorAll(".floating-inner-img");
-      innerImages.forEach((img: any, i) => {
-        gsap.to(img, {
-          y: i % 2 === 0 ? -6 : 6,
-          x: i % 3 === 0 ? -3 : 3,
-          rotation: i % 2 === 0 ? -1 : 1,
-          duration: 3.5 + (i * 0.4),
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
-      });
-    },
-    { scope: catalogSectionRef, dependencies: [categoriesLoading] }
-  );
-
-  // Hover transitions controlled by GSAP Context
-  useGSAP(
-    () => {
-      if (!catalogSectionRef.current) return;
-
-      const columns = catalogSectionRef.current.querySelectorAll(`.${styles.catalogColumn}`);
-      columns.forEach((col) => {
-        const slug = col.getAttribute("data-slug");
-        const isHovered = hoveredCategory === slug;
-        const hasAnyHovered = hoveredCategory !== null;
-
-        // 1. Fade other columns
-        let opacity = 1;
-        if (hasAnyHovered && !isHovered) {
-          opacity = 0.4;
-        }
-        gsap.to(col, { opacity, duration: 0.4, ease: "power2.out", overwrite: "auto" });
-
-        // 2. Arrow slide
-        const arrow = col.querySelector(`.${styles.exploreArrow}`);
-        if (arrow) {
-          gsap.to(arrow, {
-            x: isHovered ? 8 : 0,
-            duration: 0.3,
-            ease: "power2.out",
-            overwrite: "auto"
-          });
-        }
-      });
-    },
-    { dependencies: [hoveredCategory], scope: catalogSectionRef }
-  );
-
-  useEffect(() => {
-    async function fetchCategories() {
-      try {
-        const targetUrl = getBackendUrl("http://localhost:5001/api/public/categories");
-        const res = await fetch(`${targetUrl}?t=${Date.now()}`, {
-          cache: 'no-store',
-          headers: {
-            'Cache-Control': 'no-cache',
-            'Pragma': 'no-cache',
-          },
-        }).catch(() => null);
-        if (res && res.ok) {
-          const data = await res.json().catch(() => null);
-          if (data && data.success) {
-            const sorted = [...data.data].sort((a: Category, b: Category) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
-            setCategories(sorted);
-          }
-        }
-      } catch {
-        // Silently catch fetch connection drop
-      } finally {
-        setCategoriesLoading(false);
+    const refresh = () => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+      const targetHash = window.location.hash || sessionStorage.getItem("scroll_target_hash");
+      if (targetHash) {
+        scrollToTargetHash(true);
+        sessionStorage.removeItem("scroll_target_hash");
       }
-    }
-    fetchCategories();
-
+    };
+    const firstTimer = setTimeout(refresh, 100);
+    const secondTimer = setTimeout(refresh, 600);
+    window.addEventListener("load", refresh);
+    return () => {
+      clearTimeout(firstTimer);
+      clearTimeout(secondTimer);
+      window.removeEventListener("load", refresh);
+    };
   }, []);
 
-  // Recalibrate GSAP ScrollTrigger offsets as the page layout/height settles
   useEffect(() => {
     const refresh = () => {
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
     };
-
-    // Staggered timers to catch delayed height changes (like images loading or API data rendering)
     const timers = [
       setTimeout(refresh, 200),
       setTimeout(refresh, 500),
       setTimeout(refresh, 1000),
       setTimeout(refresh, 2000),
     ];
-
     window.addEventListener("load", refresh);
     window.addEventListener("resize", refresh);
-
     return () => {
       timers.forEach(clearTimeout);
       window.removeEventListener("load", refresh);
@@ -283,40 +156,20 @@ export default function Home() {
     };
   }, []);
 
-  const getCategoryIcon = (slug: string) => {
-    switch (slug) {
-      case "anatomy-models":
-        return "biotech";
-      case "medical-simulators":
-        return "settings_accessibility";
-      case "task-trainers":
-        return "vital_signs";
-      default:
-        return "medical_services";
-    }
-  };
-
-  // Parallax spring configuration
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-
   const springConfig = { stiffness: 100, damping: 22, mass: 0.5 };
-
-  // Background floating elements parallax (opposite directions for 3D depth)
   const layer1X = useSpring(useTransform(mouseX, [-0.5, 0.5], [35, -35]), springConfig);
   const layer1Y = useSpring(useTransform(mouseY, [-0.5, 0.5], [35, -35]), springConfig);
-
   const layer2X = useSpring(useTransform(mouseX, [-0.5, 0.5], [-20, 20]), springConfig);
   const layer2Y = useSpring(useTransform(mouseY, [-0.5, 0.5], [-20, 20]), springConfig);
 
-  // Autoplay hero video smoothly
   useEffect(() => {
     if (heroVideoRef.current) {
       heroVideoRef.current.play().catch(() => {});
     }
   }, []);
 
-  // GSAP Animations using safe scoped React refs
   useGSAP(
     () => {
       const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -324,11 +177,7 @@ export default function Home() {
 
       if (isReduced) {
         if (heroGlassPanelRef.current) {
-          heroTl.fromTo(
-            heroGlassPanelRef.current,
-            { opacity: 0 },
-            { opacity: 1, duration: 1.2, ease: "power2.out" }
-          );
+          heroTl.fromTo(heroGlassPanelRef.current, { opacity: 0 }, { opacity: 1, duration: 1.2, ease: "power2.out" });
         }
       } else {
         if (heroGlassPanelRef.current) {
@@ -338,26 +187,6 @@ export default function Home() {
             { opacity: 1, scale: 1, duration: 0.8, ease: "power3.out" }
           );
         }
-
-        if (heroTaglineRef.current) {
-          heroTl.fromTo(
-            heroTaglineRef.current,
-            { opacity: 0, y: 15 },
-            { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" },
-            "-=0.4"
-          );
-        }
-
-        const heroWords = heroGlassPanelRef.current?.querySelectorAll(".hero-word");
-        if (heroWords && heroWords.length > 0) {
-          heroTl.fromTo(
-            heroWords,
-            { opacity: 0, y: 20 },
-            { opacity: 1, y: 0, stagger: 0.08, duration: 0.5, ease: "power3.out" },
-            "-=0.3"
-          );
-        }
-
         if (heroSubtitleRef.current) {
           heroTl.fromTo(
             heroSubtitleRef.current,
@@ -366,7 +195,6 @@ export default function Home() {
             "-=0.4"
           );
         }
-
         if (heroCtaWrapperRef.current) {
           heroTl.fromTo(
             heroCtaWrapperRef.current,
@@ -394,102 +222,10 @@ export default function Home() {
     { scope: containerRef }
   );
 
-  // ScrollTriggers that depend on categories loading — Fade + Scale Zoom (Apple style)
-  useGSAP(
-    () => {
-      if (categoriesLoading) return;
-
-      const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      if (!isReduced && catalogSectionRef.current) {
-        const slides = Array.from(
-          catalogSectionRef.current.querySelectorAll(`.${styles.categorySwipeSlide}`)
-        ) as HTMLElement[];
-        const isDesktop = window.innerWidth >= 768;
-
-        if (isDesktop && slides.length > 1) {
-
-          // Initial state: first slide fully visible, rest hidden
-          slides.forEach((slide, idx) => {
-            if (idx === 0) {
-              gsap.set(slide, {
-                opacity: 1,
-                scale: 1,
-              });
-            } else {
-              gsap.set(slide, {
-                opacity: 0,
-                scale: 0.94,
-              });
-            }
-          });
-
-          // Build timeline — sequential fade so previous slide fades to 0 BEFORE next slide fades in (zero overlap)
-          const fadeTl = gsap.timeline({
-            scrollTrigger: {
-              trigger: catalogSectionRef.current,
-              start: "top top",
-              end: `+=${(slides.length - 1) * 110}%`,
-              scrub: 0.8,
-              pin: true,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-              onUpdate: (self) => {
-                const newIdx = Math.min(
-                  Math.floor(self.progress * slides.length),
-                  slides.length - 1
-                );
-                setActiveSlideIndex(newIdx);
-              },
-            },
-          });
-
-          slides.forEach((slide, idx) => {
-            if (idx === 0) return;
-            const prevSlide = slides[idx - 1];
-
-            // 1. Outgoing slide fades completely to 0
-            fadeTl.to(
-              prevSlide,
-              {
-                opacity: 0,
-                scale: 1.04,
-                duration: 0.45,
-                ease: "power2.in",
-              }
-            );
-
-            // 2. Incoming slide fades in from 0 to 1 AFTER outgoing slide has vanished
-            fadeTl.fromTo(
-              slide,
-              {
-                opacity: 0,
-                scale: 0.96,
-              },
-              {
-                opacity: 1,
-                scale: 1,
-                duration: 0.55,
-                ease: "power2.out",
-              }
-            );
-          });
-        }
-      }
-    },
-    { scope: containerRef, dependencies: [categoriesLoading] }
-  );
-
-
   return (
     <div ref={containerRef} className={styles.pageWrapper}>
       <main className={styles.mainContent}>
-        {/* Hero Section - Rebuilt with premium interactions */}
-        <section
-          ref={heroSectionRef}
-          className={styles.heroSection}
-        >
-          {/* Background Hero Media Container */}
+        <section ref={heroSectionRef} className={styles.heroSection}>
           <div ref={mediaWrapperRef} className={styles.heroVideo}>
             <video
               ref={heroVideoRef}
@@ -503,219 +239,66 @@ export default function Home() {
             />
           </div>
 
-          {/* Content Overlay */}
           <div className={styles.heroOverlay} />
 
-          {/* Floating Medical Icons with parallax depth layers */}
-          <motion.div
-            style={{ x: layer1X, y: layer1Y, top: "15%", right: "20%" }}
-            className={styles.floatingIcon}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="56"
-              height="56"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
+          <motion.div style={{ x: layer1X, y: layer1Y, top: "15%", right: "20%" }} className={styles.floatingIcon}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
             </svg>
           </motion.div>
 
-          <motion.div
-            style={{ x: layer2X, y: layer2Y, bottom: "25%", left: "10%" }}
-            className={styles.floatingIcon}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="44"
-              height="44"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
+          <motion.div style={{ x: layer2X, y: layer2Y, bottom: "25%", left: "10%" }} className={styles.floatingIcon}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12h14M12 5v14" />
             </svg>
           </motion.div>
 
-          <motion.div
-            style={{ x: layer1X, y: layer1Y, bottom: "15%", right: "15%" }}
-            className={styles.floatingIcon}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="36"
-              height="36"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
+          <motion.div style={{ x: layer1X, y: layer1Y, bottom: "15%", right: "15%" }} className={styles.floatingIcon}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
               <path d="m8.5 11.5 7 7" />
             </svg>
           </motion.div>
 
-          <motion.div
-            style={{ x: layer2X, y: layer2Y, top: "20%", left: "45%" }}
-            className={styles.floatingIcon}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="40"
-              height="40"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
+          <motion.div style={{ x: layer2X, y: layer2Y, top: "20%", left: "45%" }} className={styles.floatingIcon}>
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
               <path d="M12 8v8M9 12h6" />
             </svg>
           </motion.div>
 
-          {/* Static Clean Card Panel */}
-          <div
-            ref={heroGlassPanelRef}
-            className={styles.heroGlassPanel}
-          >
-            {/* Word-by-word headline layout */}
+          <div ref={heroGlassPanelRef} className={styles.heroGlassPanel}>
             <h1 className={styles.heroTitle}>
-              Build Your Simulation Center
+              Build a simulation centre your faculty can use every day.
             </h1>
 
             <p ref={heroSubtitleRef} className={styles.heroSubtitle}>
-              Whether you are building a new facility, upgrading an existing lab or sourcing a specific training solution, MedicoValley helps you move from requirement to implementation with clarity.
+              MedicoValley helps medical colleges, nursing institutes and hospitals plan skills labs, choose simulators, train faculty and keep sessions running after installation.
             </p>
 
-            {/* CTAs */}
             <div ref={heroCtaWrapperRef} className={styles.heroCtaWrapper}>
-              <Link href="/contact-us" style={{ textDecoration: 'none' }}>
-                <button
-                  className={styles.ctaButton}
-                >
-                  <span>Book Your free Consultation</span>
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
+              <Link href="/contact-us" style={{ textDecoration: "none" }}>
+                <button className={styles.ctaButton}>
+                  <span>Request a Free Consultation</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M5 12h14M12 5l7 7-7 7" />
                   </svg>
                 </button>
+              </Link>
+              <Link href="/products" className={styles.secondaryCtaButton}>
+                Explore Products
               </Link>
             </div>
           </div>
         </section>
 
-        {/* Category Section — 3D Drum Wheel Carousel */}
-        <section
-          ref={catalogSectionRef}
-          className={styles.premiumCatalogSectionSwipe}
-        >
-          {/* preserve-3d needed so GSAP rotateX renders in real 3D */}
-          <div className={styles.categorySwipeContainer} style={{ transformStyle: 'preserve-3d' }}>
-            {categoriesLoading ? (
-              <div className={styles.categorySwipeSlide}>
-                <div className={styles.swipeSlideLeft}>
-                  <div style={{ height: '48px', width: '250px', background: 'rgba(0,0,0,0.06)', marginBottom: '24px', borderRadius: '4px', animation: 'pulse 1.5s infinite' }} />
-                  <div style={{ height: '48px', width: '180px', background: 'rgba(0,0,0,0.04)', borderRadius: '6px', animation: 'pulse 1.5s infinite' }} />
-                </div>
-                <div className={styles.swipeSlideRight}>
-                  <div style={{ height: '80%', width: '80%', background: 'rgba(0,0,0,0.02)', borderRadius: '12px', animation: 'pulse 1.5s infinite' }} />
-                </div>
-              </div>
-            ) : categories.length > 0 ? (
-              categories.map((cat, index) => (
-                <div
-                  key={cat._id}
-                  className={styles.categorySwipeSlide}
-                  style={{
-                    transformStyle: 'preserve-3d',
-                    pointerEvents: index === activeSlideIndex ? 'auto' : 'none',
-                    zIndex: index === activeSlideIndex ? 20 : 1,
-                  }}
-                >
-                  <div className={styles.swipeSlideLeft}>
-                    <h2 className={styles.swipeSlideTitle}>{cat.name}</h2>
-                    <p className={styles.swipeSlideDescription}>
-                      {CATEGORY_DESCRIPTIONS[cat.slug] || cat.description}
-                    </p>
-                    <Link
-                      href={`/products/${cat.slug}`}
-                      scroll={true}
-                      className={styles.swipeSlideBtn}
-                      style={{ pointerEvents: 'auto', position: 'relative', zIndex: 50 }}
-                    >
-                      Explore Now
-                    </Link>
-                  </div>
-                  <div className={styles.swipeSlideRight}>
-                    {cat.imageUrl ? (
-                      <div className={styles.swipeImageWrap}>
-                        <Image
-                          src={cat.imageUrl}
-                          alt={cat.name}
-                          fill
-                          unoptimized
-                          sizes="(max-width: 1024px) 100vw, 50vw"
-                          className={styles.swipeImage}
-                          priority={index === 0}
-                        />
-                      </div>
-                    ) : (
-                      <div className={styles.swipeImagePlaceholder}>
-                        <span className="material-symbols-outlined" style={{ fontSize: '120px', color: 'rgba(10, 141, 147, 0.15)' }}>
-                          {getCategoryIcon(cat.slug)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))
-            ) : (
-              <div style={{ textAlign: "center", width: "100%", color: "var(--secondary-text)", padding: "100px 0" }}>
-                No categories available at the moment.
-              </div>
-            )}
-          </div>
-
-          {/* Drum Wheel Progress Indicator Removed */}
-        </section>
-
-        {/* New Section 1: "From Vision to a Fully Operational Simulation Centre" */}
-        <ProcessFlowSection />
-
-        {/* SOLUTIONS Section & 5 Cards with Premium Difference UI */}
+        <div className={styles.homeAfterHero}>
+          <ProcessFlowSection />
+        </div>
         <SolutionsSection />
-
-        {/* Featured Product Spotlight — admin-controlled, shows between Tailored Solutions & Clients */}
         <FeaturedSpotlightSection />
-
-        {/* Trust Banner & Logos */}
         <InstitutionTrustSection />
-
-        {/* INSTITUTIONS SERVED — 6 Target Sectors */}
         <ValuePropSection />
-
-        {/* New Section 2: "Planning a Simulation Centre or Skills Lab?" Consultation Banner */}
         <ConsultationBannerSection />
       </main>
 
